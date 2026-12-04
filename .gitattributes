@@ -1,0 +1,4 @@
+# Text is LF in the repository and in the working tree, on every OS: Folio pins these files by their bytes.
+* text=auto eol=lf
+*.png binary
+*.webp binary
