@@ -13,7 +13,8 @@ It reads `source.json` and every folder under `packages/`, then writes `_site/`:
     _site/entry.json.sig      the signature, base64 DER, over entry.json's exact bytes
     _site/key.pub             the public key, so a phone can pin it the first time
     _site/packages/*.foliopkg one zip per package
-    _site/assets/             the pictures the list and the pages point at
+    _site/assets/             the pictures the list and the pages point at, and each package's page
+                              at assets/<id>/depiction.json
     _site/index.html          a web page for people who open the address in a browser, with an Open in Folio button
 
 The signing key never lives in the repository. In CI it comes from the FOLIO_SOURCE_KEY secret; locally, point --key
@@ -96,18 +97,48 @@ def read_key(args) -> pathlib.Path | None:
     return path
 
 
-def pack(folder: pathlib.Path, manifest: dict, out: pathlib.Path) -> None:
+def publish_page(folder: pathlib.Path, manifest: dict) -> tuple[dict, dict[str, bytes | None]]:
+    """
+    Puts the package's page on the site. Returns the manifest naming it there, and how the archive's files change.
+
+    A phone shows a page before anything is installed, so it asks the source for whatever path `depiction` names, from
+    the source's own address. Every folder here calls its page depiction.json, and the site has no one file by that
+    name. So each page gets a path of its own, in the manifest that is both listed and packed, since the two have to
+    say the same.
+    """
+    named = manifest.get("depiction")
+    if not named:
+        return manifest, {}
+    path = folder / named
+    if not path.is_file():
+        fail(f"{folder.relative_to(ROOT)}: the manifest names {named}, which is not there")
+    where = f"assets/{manifest['id']}/depiction.json"
+    page = path.read_bytes()
+    (SITE / where).parent.mkdir(parents=True, exist_ok=True)
+    (SITE / where).write_bytes(page)
+    moved = {**manifest, "depiction": where}
+    text = json.dumps(moved, indent=2, ensure_ascii=False) + "\n"
+    return moved, {named: None, where: page, "manifest.json": text.encode("utf-8")}
+
+
+def pack(folder: pathlib.Path, out: pathlib.Path, changes: dict[str, bytes | None]) -> None:
     """One package folder into one .foliopkg. Times are fixed so an unchanged package builds byte for byte the same."""
-    files = sorted(p for p in folder.rglob("*") if p.is_file())
-    for path in files:
+    files = {}
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
         if path.suffix.lower() not in PACKAGE_FILES:
             fail(f"{path.relative_to(ROOT)}: a package may not contain this kind of file")
+        files[path.relative_to(folder).as_posix()] = path.read_bytes()
+    for name, data in changes.items():
+        if data is None:
+            files.pop(name, None)
+        else:
+            files[name] = data
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in files:
-            info = zipfile.ZipInfo(str(path.relative_to(folder)), date_time=(1980, 1, 1, 0, 0, 0))
+        for name in sorted(files):
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            archive.writestr(info, path.read_bytes())
+            archive.writestr(info, files[name])
 
 
 def is_app(manifest: dict) -> bool:
@@ -379,12 +410,12 @@ def main() -> int:
         manifest_path = folder / "manifest.json"
         if not manifest_path.is_file():
             fail(f"{folder.relative_to(ROOT)} has no manifest.json")
-        manifest = json.loads(manifest_path.read_text())
+        manifest, changes = publish_page(folder, json.loads(manifest_path.read_text(encoding="utf-8")))
         if is_app(manifest):
             manifests.append((manifest, app_download(folder)))
             continue
         archive = SITE / "packages" / f"{manifest['id']}.foliopkg"
-        pack(folder, manifest, archive)
+        pack(folder, archive, changes)
         data = archive.read_bytes()
         manifests.append((manifest, {
             "url": f"packages/{archive.name}",
@@ -393,7 +424,7 @@ def main() -> int:
         }))
 
     if (ROOT / "assets").is_dir():
-        shutil.copytree(ROOT / "assets", SITE / "assets")
+        shutil.copytree(ROOT / "assets", SITE / "assets", dirs_exist_ok=True)
     if (ROOT / "revoked.json").is_file():
         shutil.copy(ROOT / "revoked.json", SITE / "revoked.json")
 

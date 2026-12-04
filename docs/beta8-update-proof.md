@@ -46,6 +46,10 @@ as well, as a control. No preset names it, so it survives with or without the fi
 | Flipbook `com.mccal.folio.flipbook` | 1.0.1 | 1.0.2: page wording only | | |
 | Duet `com.mccal.folio.duet` | 1.0.1: sets no options | | 1.1.0: style `deep`, frost 1.6 | 1.2.0: style `subtle`, frost 0.5 |
 
+Tilt's baseline keeps version 1.0.0 although the baseline publish rebuilds its package: only the path its manifest
+gives for its page changes, so that the page loads. A higher version would offer an update, which on Folio up to
+0.7.0 beta 7 leaves Tilt unchosen.
+
 The files are in [`proof/beta8`](../proof/beta8). All stages built and validated on a temporary copy on 4 December
 2026. If this repository has moved on since, redo them from the current packages rather than copying old files over
 newer ones.
@@ -65,7 +69,8 @@ says so.
    $env:PYTHONUTF8 = '1'; python tools/folio-pkg.py validate packages/duet --strict
    ```
 
-2. **Versions only move forward.**
+2. **Versions only move forward, and every link resolves.** The check builds the site in a temporary copy and looks up
+   every path the list, the packages' pages and the web page name.
 
    ```powershell
    git fetch origin
@@ -110,7 +115,7 @@ says so.
 
 1. With the owner's go-ahead, merge the eight-package branch here. That publishes the baseline, so the gate applies to
    it too (its dry run needs Folio Dev from the current code).
-2. Check what is live:
+2. Check what is live, a package's page included:
 
    ```powershell
    Invoke-RestMethod https://mccal-codes.github.io/folio-tweaks/entry.json
@@ -118,6 +123,10 @@ says so.
 
    ```powershell
    (Invoke-RestMethod https://mccal-codes.github.io/folio-tweaks/index.json).packages | Select-Object id, version
+   ```
+
+   ```powershell
+   (Invoke-RestMethod https://mccal-codes.github.io/folio-tweaks/assets/com.mccal.folio.effect.tilt/depiction.json).blocks.Count
    ```
 
    `keyId` is `7028F4F54A35A055`, and the versions are the baseline column plus Cabinet 1.0.2, Harborline 1.0.2,

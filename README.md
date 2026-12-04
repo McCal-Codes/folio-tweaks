@@ -34,7 +34,7 @@ source.json         the source's name, description and featured package
 revoked.json        versions this source pulls, or marks broken on some Folio releases; signed with the index
 tools/build.py      packs the packages, builds the index and signs it
 tools/folio-pkg.py  the validator, copied from Folio
-tools/check-release.py  checks versions, minFolio and the revocation list against what main has published
+tools/check-release.py  checks versions, minFolio, the revocation list and every link before a merge
 tools/dry-run.py    builds a stand-in copy to try on Folio Dev before publishing
 schema/             the format's JSON Schemas, copied from Folio's docs/sdk/schema
 docs/               what a package can change, other package managers, and the update proof
