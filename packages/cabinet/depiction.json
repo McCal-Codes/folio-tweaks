@@ -4,6 +4,10 @@
   "tint": "#0A84FF",
   "blocks": [
     {
+      "type": "hero",
+      "image": "assets/heroes/cabinet.webp"
+    },
+    {
       "type": "screenshots",
       "images": [
         "assets/screenshots/cabinet-panel.webp"
@@ -33,6 +37,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-04",
+          "notes": "The page, its pictures and its wording are now kept in one place. The tweak itself is unchanged."
+        },
         {
           "version": "1.0.1",
           "date": "2026-10-12",
