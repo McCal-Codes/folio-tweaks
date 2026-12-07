@@ -1,0 +1,51 @@
+{
+  "$schema": "https://folio.mccal.dev/schema/v1/depiction.schema.json",
+  "format": 1,
+  "tint": "#5E5CE6",
+  "blocks": [
+    {
+      "type": "markdown",
+      "text": "Swipe between Home pages and each one leans a little as it passes, turning through its middle and stepping back slightly. The lean is easy to see, and the pages stay steady under your finger.\n\nInstall it, then choose it on Flipbook's page in Settings › Tweaks, under From Packages. Pages slide flat while you move an app or resize a widget, and Reduce Motion turns every page effect off. Removing the package puts back the built-in effect you had.\n\nInspired by Barrel by Aaron Ash. Re-created from scratch for Folio; no tweak code is included."
+    },
+    {
+      "type": "featureList",
+      "items": [
+        "Pages turn 40° at a full page out",
+        "Pages step back to 82% of their size",
+        "Turns through the middle of the page",
+        "Off with Reduce Motion"
+      ]
+    },
+    {
+      "type": "compatibility",
+      "screens": [
+        "cover",
+        "inner"
+      ]
+    },
+    {
+      "type": "changelog",
+      "entries": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-04",
+          "notes": "Pages lean further: 40° instead of 18°, and step back to 82% instead of 92%."
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-09-29",
+          "notes": "Tilt arrives in the Folio Market. Needs Folio 0.6.8."
+        }
+      ]
+    },
+    {
+      "type": "link",
+      "title": "Folio on GitHub",
+      "url": "https://github.com/McCal-Codes/folio"
+    },
+    {
+      "type": "donation",
+      "url": "https://ko-fi.com/mccal"
+    }
+  ]
+}

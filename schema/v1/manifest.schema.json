@@ -104,7 +104,8 @@
         "tweaks",
         "layouts",
         "wallpapers",
-        "scripts"
+        "scripts",
+        "apps"
       ]
     },
     "kind": {
@@ -356,7 +357,9 @@
               "tweaks.tintNotifications",
               "tweaks.tintMedia",
               "tweaks.pageEffects",
+              "tweaks.pageEffects.channels",
               "tweaks.foldTransition",
+              "tweaks.standby2",
               "island.messages",
               "focus.modes",
               "settings.pages",

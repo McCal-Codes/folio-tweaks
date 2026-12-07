@@ -48,6 +48,16 @@ def _schema_dir() -> pathlib.Path:
 
 SCHEMA_DIR = _schema_dir()
 
+
+def _load_access() -> dict | None:
+    """What access each capability needs (capability-access.json beside the schemas, ADR 0013). None in an older copy
+    of the schemas, from before the file existed: then the fallback rule can't be checked and says so."""
+    path = SCHEMA_DIR / "capability-access.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+ACCESS = _load_access()
+
 # The extensions a source or a package may contain. Anything else is rejected on sight by the phone, so it is an
 # error here. `.sig` and `.pub` belong to a source rather than a package.
 PACKAGE_SUFFIXES = {".json", ".png", ".webp", ".jpg", ".jpeg", ".js"}
@@ -345,20 +355,80 @@ def check_picture(root: pathlib.Path, named: str, where: str, report: Report) ->
         report.warn(f"{where}: {named} is {size // 1024} KB; it is downloaded just to show the package")
 
 
-def check_effect(effect, where: str, report: Report):
-    """A page effect's numbers, as PageEffectSpec.of reads them: out of range is clamped, so only a warning; anything
-    it can't read at all, starting with an effect that isn't an object, is an error."""
+# What Folio clamps each channel's values to (PageEffectChannels.Channel), and what channels need from the manifest.
+EFFECT_CHANNELS = {
+    "rotationY": (-90, 90), "rotationZ": (-45, 45), "translateX": (-1, 1), "translateY": (0, 0.25), "scale": (0.6, 1),
+}
+CHANNELS_FEATURE = "tweaks.pageEffects.channels"
+CHANNELS_SINCE = (0, 7, 0)
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_effect(effect, where: str, report: Report, schemas: SchemaSet | None = None, manifest=None):
+    """A page effect, as Folio reads it: the schema for its shape, then what a schema can't say. Out of range is
+    clamped, so only a warning; anything Folio can't read at all, starting with an effect that isn't an object, is an
+    error. With [manifest], channels also need tweaks.pageEffects.channels and minFolio 0.7.0, or an older Folio would
+    install the effect and draw only its four numbers."""
     if not isinstance(effect, dict):
         report.error(f"{where}: must be a JSON object with maxRotation, pivot, shrink and cameraWidths")
         return
+    if schemas is not None:
+        for problem in schemas.validate(effect, schemas.get("effect.schema.json"), where):
+            if not problem.startswith(f"{where}.icons:"):  # said more plainly below
+                report.error(problem)
     for key, low, high in (("maxRotation", -90, 90), ("shrink", 0, 0.3), ("cameraWidths", 1.5, 4)):
         value = effect.get(key)
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
+        if not _is_number(value):
             report.error(f"{where}: {key} must be a number")
         elif not low <= value <= high:
             report.warn(f"{where}: {key} {value} is outside {low} to {high}; Folio will clamp it")
     if effect.get("pivot") not in ("seam", "center"):
         report.error(f"{where}: pivot must be seam or center")
+    if "icons" in effect:
+        report.error(f"{where}: icons is reserved for effects on each icon; Folio refuses a package that uses it")
+    if "channels" in effect:
+        check_channels(effect["channels"], f"{where}: channels", report)
+        if isinstance(manifest, dict):
+            requires = manifest.get("requires")
+            features = requires.get("features") if isinstance(requires, dict) else None
+            if not isinstance(features, list) or CHANNELS_FEATURE not in features:
+                report.error(f"{where}: channels need {CHANNELS_FEATURE} in requires.features, "
+                             f"or an older Folio would draw only the four numbers")
+            version = manifest.get("minFolio")
+            if not isinstance(version, str) or not VERSION_RE.match(version) or \
+                    tuple(int(x) for x in version.split("-")[0].split(".")) < CHANNELS_SINCE:
+                report.error(f"{where}: channels need minFolio 0.7.0 or later")
+
+
+def check_channels(channels, where: str, report: Report):
+    """The values in a channels object: what the schema can't say. Shapes are the schema's to report."""
+    if not isinstance(channels, dict):
+        return
+    for name, (low, high) in EFFECT_CHANNELS.items():
+        curve = channels.get(name)
+        if not isinstance(curve, dict) or not isinstance(curve.get("keys"), list):
+            continue
+        last = None
+        for i, key in enumerate(curve["keys"]):
+            if not isinstance(key, dict):
+                continue
+            at, value = key.get("at"), key.get("value")
+            if _is_number(at):
+                if last is not None and at <= last:
+                    report.error(f"{where}.{name}.keys[{i}]: at {at} must be after the key before it ({last})")
+                last = at
+            if _is_number(value) and not low <= value <= high:
+                report.warn(f"{where}.{name}.keys[{i}]: value {value} is outside {low} to {high}; Folio will clamp it")
+            if _is_number(at) and at == 0 and _is_number(value) and value != (1 if name == "scale" else 0):
+                report.warn(f"{where}.{name}.keys[{i}]: a settled page is always drawn at rest, so {value} at 0 is ignored")
+    pivot_x, pivot_y = channels.get("pivotX"), channels.get("pivotY")
+    if _is_number(pivot_x) and not 0 <= pivot_x <= 1:
+        report.warn(f"{where}.pivotX: {pivot_x} is outside 0 to 1; Folio will clamp it")
+    if _is_number(pivot_y) and not 0 <= pivot_y <= 2:
+        report.warn(f"{where}.pivotY: {pivot_y} is outside 0 to 2; Folio will clamp it")
 
 
 def check_reserved_kinds(kinds, where: str, report: Report):
@@ -397,6 +467,33 @@ def check_limits(manifest: dict, where: str, report: Report):
             report.error(f"{where}: maxFolio {newest} is older than minFolio {version}")
 
 
+def package_access(features, access: dict) -> str:
+    """The access a package with these features needs: the most any of them needs, and "standard" for none."""
+    needs = [access["capabilities"].get(f, {}).get("needs", "standard") for f in features if isinstance(f, str)]
+    return max(needs, key=access["tiers"].index, default="standard")
+
+
+def check_fallback(manifest: dict, depiction, where: str, report: Report, access: dict | None = None) -> None:
+    """Above Standard, a package's page says what still works without the access it needs (ADR 0013): its
+    compatibility block has a fallback. The tier comes from requires.features; authors never declare it."""
+    access = ACCESS if access is None else access
+    requires = manifest.get("requires")
+    features = requires.get("features") if isinstance(requires, dict) else None
+    if not isinstance(features, list) or not features:
+        return
+    if access is None:
+        report.warn(f"{where}: fallback not checked: this copy of the schemas has no capability-access.json "
+                    f"(copy it from Folio's docs/sdk/schema/v1)")
+        return
+    tier = package_access(features, access)
+    if tier == "standard":
+        return
+    blocks = depiction.get("blocks") if isinstance(depiction, dict) else None
+    if not any(isinstance(b, dict) and b.get("type") == "compatibility" and b.get("fallback") for b in blocks or []):
+        report.error(f"{where}: needs {tier} access, so its page needs a compatibility block with a fallback: "
+                     f"what still works without that access")
+
+
 def check_package(folder: pathlib.Path, source_root: pathlib.Path, schemas: SchemaSet, report: Report) -> dict | None:
     """One package folder: its manifest, its page, and the files its manifest promises."""
     name = folder.name
@@ -423,7 +520,7 @@ def check_package(folder: pathlib.Path, source_root: pathlib.Path, schemas: Sche
             except ValueError as problem:
                 report.error(f"{name}/effect.json: not JSON ({problem})")
             else:
-                check_effect(effect, f"{name}/effect.json", report)
+                check_effect(effect, f"{name}/effect.json", report, schemas, manifest)
 
     version = manifest.get("minFolio")
     if isinstance(version, str) and not VERSION_RE.match(version):
@@ -432,6 +529,7 @@ def check_package(folder: pathlib.Path, source_root: pathlib.Path, schemas: Sche
     if manifest.get("icon"):
         check_picture(source_root, manifest["icon"], f"{name}/manifest.json: icon", report)
 
+    depiction = None
     named_depiction = manifest.get("depiction")
     if named_depiction:
         depiction_path = inside(folder, named_depiction, report, f"{name}/manifest.json: depiction")
@@ -446,6 +544,7 @@ def check_package(folder: pathlib.Path, source_root: pathlib.Path, schemas: Sche
                 if block.get("type") == "screenshots":
                     for picture in block.get("images", []):
                         check_picture(source_root, picture, spot, report)
+    check_fallback(manifest, depiction, f"{name}/manifest.json", report)
 
     for extra, schema_name in (("tweaks.json", "tweaks.schema.json"), ("settings.json", "settings.schema.json")):
         path = folder / extra
@@ -676,6 +775,13 @@ def check_foliopkg(path: pathlib.Path, schemas: SchemaSet, report: Report, stand
     check_limits(manifest, label, report)
     if "depiction" in manifest and manifest["depiction"] not in names:
         report.error(f"{label}: names {manifest['depiction']}, which is not in the archive")
+    depiction = None
+    if isinstance(manifest.get("depiction"), str) and manifest["depiction"] in names:
+        try:
+            depiction = json.loads(archive.read(manifest["depiction"]).decode("utf-8"))
+        except ValueError:
+            pass  # a broken page is reported where the page itself is checked
+    check_fallback(manifest, depiction, label, report)
     # A published source carries only archives, so what a phone installs gets the same effect checks as a folder.
     kinds = manifest.get("kind")
     if isinstance(kinds, list) and "pageEffect" in kinds:
@@ -687,7 +793,7 @@ def check_foliopkg(path: pathlib.Path, schemas: SchemaSet, report: Report, stand
             except ValueError as problem:
                 report.error(f"{prefix}effect.json: not JSON ({problem})")
             else:
-                check_effect(effect, f"{prefix}effect.json", report)
+                check_effect(effect, f"{prefix}effect.json", report, schemas, manifest)
     if standalone:
         report.note("pictures are not checked here: they live on the source, not in the package")
     return manifest
