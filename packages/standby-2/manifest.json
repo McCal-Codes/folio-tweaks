@@ -24,6 +24,7 @@
   "depiction": "depiction.json",
   "license": "MIT",
   "description": "Twelve clock looks, Now Playing, Up Next, notification colors and a night mode for StandBy.",
+  "depends": ["com.mccal.folio (>= 0.7.0~beta.9)"],
   "requires": {
     "features": [
       "tweaks.standby2",
