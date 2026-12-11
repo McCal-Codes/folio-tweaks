@@ -18,7 +18,8 @@
         "Now Playing as a card or a compact row",
         "Up Next, timers and notification glow and dots",
         "Night mode by schedule or room light, with Sunrise before alarm",
-        "Keep the clock steady, on by default"
+        "Keep the clock steady, on by default",
+        "Waits for a video beside Home to stop, and starts dim in a dark room"
       ]
     },
     {
@@ -32,6 +33,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-10",
+          "notes": "StandBy no longer comes on by itself while a video plays beside Home; it waits for the video to stop, and music still lets it come on. With night mode on room light, it opens already dim in a dark room instead of dimming after. Both need Folio 0.7.0 beta 9 or later."
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-04",
