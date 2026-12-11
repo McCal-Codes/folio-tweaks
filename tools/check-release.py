@@ -132,6 +132,9 @@ def broken_links(site: pathlib.Path) -> tuple[list[str], int]:
     for item in index.get("featured", []):
         if item.get("image"):
             find(f"featured {item.get('package')}", item["image"])
+    for item in (index.get("banners") or {}).get("items", []):
+        if item.get("image"):
+            find(f"banner {item.get('package') or item.get('url')}", item["image"])
     for entry in index["packages"]:
         manifest, package_id = entry.get("manifest", {}), entry["id"]
         archive = find(f"{package_id} download", entry["url"]) if entry.get("url") else None

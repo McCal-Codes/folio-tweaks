@@ -9,5 +9,58 @@
       "label": "Swipe up on an icon"
     }
   ],
+  "banners": {
+    "itemSize": {
+      "width": 320,
+      "height": 160
+    },
+    "items": [
+      {
+        "image": "assets/banners/cabinet.webp",
+        "title": "Cabinet: a panel on every icon",
+        "package": "com.mccal.folio.cabinet"
+      },
+      {
+        "image": "assets/banners/standby-2.webp",
+        "title": "StandBy 2: twelve clock looks",
+        "package": "com.mccal.folio.standby-2"
+      },
+      {
+        "image": "assets/banners/flipbook.webp",
+        "title": "Flipbook: pages that turn",
+        "package": "com.mccal.folio.flipbook"
+      },
+      {
+        "image": "assets/banners/duet.webp",
+        "title": "Duet: a fold that follows you",
+        "package": "com.mccal.folio.duet"
+      },
+      {
+        "image": "assets/banners/harborline.webp",
+        "title": "Harborline: a dock that swells",
+        "package": "com.mccal.folio.harborline"
+      },
+      {
+        "image": "assets/banners/roll-call.webp",
+        "title": "Roll Call: notifications by app",
+        "package": "com.mccal.folio.roll-call"
+      },
+      {
+        "image": "assets/banners/palette.webp",
+        "title": "Palette: notifications in color",
+        "package": "com.mccal.folio.palette"
+      },
+      {
+        "image": "assets/banners/colored-albums.webp",
+        "title": "Afterglow: music in its own color",
+        "package": "com.mccal.folio.colored-albums"
+      },
+      {
+        "image": "assets/banners/effect-tilt.webp",
+        "title": "Tilt: pages that lean as they pass",
+        "package": "com.mccal.folio.effect.tilt"
+      }
+    ]
+  },
   "maxAgeDays": 14
 }
