@@ -26,7 +26,8 @@
   "description": "Twelve clock looks, Now Playing, Up Next, notification colors and a night mode for StandBy.",
   "requires": {
     "features": [
-      "tweaks.standby2"
+      "tweaks.standby2",
+      "tweaks.standby2.quietStart"
     ]
   }
 }
