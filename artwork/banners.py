@@ -9,7 +9,7 @@ enlarged, so it stays sharp. The lower left stays plain, because that is where F
 package's name, over a shade.
 
 It also writes each package's page picture (assets/heroes/), the same banner without the icon, cut to 2:1. The captures
-live in artwork/shots/ (taken on the Fold emulator); PHONES says which ones each banner shows and where. Re-run after a
+live in artwork/shots/ (taken on the Fold emulator); SCENES says what each banner shows and where. Re-run after a
 capture, a placement, an icon or a color changes:
 
     python3 artwork/banners.py
@@ -38,20 +38,32 @@ LOOKS = {
     "standby-2": ("#FF3B30", "#3A0A0A"),
 }
 
-# The phones each banner shows: (capture in artwork/shots, scale, x, y), drawn back to front. A capture is a whole
-# screen of the Fold's cover phone, shown in that phone's outline at [scale] (never above 1, so nothing is enlarged)
-# with the outline's top left at (x, y); a phone may run off any edge, as in Chariz's and Havoc's featured banners.
-# A capture wider than tall is the phone on its side (StandBy).
-PHONES = {
-    "cabinet": [("cabinet-1.webp", .42, 760, 70)],
-    "colored-albums": [("colored-albums-2.webp", .36, 560, 150), ("colored-albums-1.webp", .42, 770, 40)],
-    "duet": [("duet-1.webp", .44, 740, -210)],
-    "effect-tilt": [("effect-tilt-1.webp", .34, 580, 150), ("effect-tilt-2.webp", .40, 790, 50)],
-    "flipbook": [("flipbook-3.webp", .32, 500, 190), ("flipbook-2.webp", .32, 890, 190), ("flipbook-1.webp", .38, 660, 60)],
-    "harborline": [("harborline-2.webp", .56, 610, -140)],
-    "palette": [("roll-call-1.webp", .44, 740, -250)],
-    "roll-call": [("roll-call-1.webp", .36, 560, 110), ("roll-call-2.webp", .42, 770, -80)],
-    "standby-2": [("standby-2-2.webp", .40, 350, 100)],
+# Each banner's scene, so no two look alike: a background style and what stands on it, back to front.
+# ("phone", capture, scale, (cx, cy), angle): a capture in the cover phone's outline, centered at (cx, cy).
+# ("piece", capture, (left, top, right, bottom), scale, (cx, cy), angle): one real card cut from a capture, floating.
+# ("glow", capture, box): the colors of that part of a capture, blurred into light behind what follows.
+# A scale is never above 1, so nothing is enlarged; an angle is in degrees, counterclockwise. A capture wider than tall is
+# the phone on its side (StandBy). Things may run off any edge, as in Chariz's and Havoc's featured banners.
+SCENES = {
+    "cabinet": ("light", [("phone", "cabinet-1.webp", .62, (900, 520), 8)]),
+    "colored-albums": ("dark", [
+        ("glow", "colored-albums-1.webp", (536, 436, 640, 544)),  # the album art
+        ("piece", "colored-albums-1.webp", (510, 410, 896, 800), 1, (880, 360), -5)]),
+    "duet": ("flat", [("piece", "duet-1.webp", (42, 900, 942, 1594), .76, (890, 340), 0)]),
+    "effect-tilt": ("light", [
+        ("phone", "effect-tilt-1.webp", .32, (740, 470), -12),
+        ("phone", "effect-tilt-2.webp", .32, (1010, 400), -12)]),
+    "flipbook": ("gradient", [
+        ("phone", "flipbook-3.webp", .34, (690, 480), 9),
+        ("phone", "flipbook-2.webp", .34, (1070, 480), -9),
+        ("phone", "flipbook-1.webp", .34, (880, 430), 0)]),
+    "harborline": ("gradient", [("phone", "harborline-2.webp", .78, (830, 559), 0)]),
+    "palette": ("flat", [
+        ("piece", "roll-call-1.webp", (44, 1504, 940, 1754), .62, (920, 560), 2),
+        ("piece", "roll-call-1.webp", (44, 1104, 940, 1474), .62, (850, 350), -2),
+        ("piece", "roll-call-1.webp", (44, 900, 940, 1075), .62, (900, 140), 3)]),
+    "roll-call": ("split", [("phone", "roll-call-2.webp", .50, (835, 760), 0)]),
+    "standby-2": ("dark", [("phone", "standby-2-2.webp", .42, (809, 341), 0)]),
 }
 
 # The Galaxy Z Fold7's cover phone, from Samsung's published sizes: 158.4 x 72.8 mm folded around a 6.5 inch 21:9
@@ -74,20 +86,41 @@ def mix(a, b, t):
     return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-def background(c1, c2):
-    """A diagonal gradient, the second color top right to a deep shade of the first bottom left, with one soft glow."""
-    deep = mix(c1, (8, 8, 12), .8)
+def background(style, c1, c2):
+    """The scene's ground, in the package's two colors."""
+    if style == "light":  # pale, nearly white at the top right
+        return gradient(mix(c1, (255, 255, 255), .55), mix(c2, (255, 255, 255), .82), glow=(255, 255, 255))
+    if style == "flat":  # one deep color with a soft light behind the right side
+        return gradient(mix(c1, (8, 8, 12), .55), mix(c1, (8, 8, 12), .35), glow=mix(c2, (255, 255, 255), .1), strength=70)
+    if style == "dark":  # near black, lit by the package's color
+        return gradient((10, 10, 14), (14, 12, 18), glow=c1, strength=120)
+    if style == "split":  # the two colors meeting on a slanted line
+        left, right = gradient(mix(c1, (8, 8, 12), .35), c1), gradient(c2, mix(c2, (255, 255, 255), .15))
+        line = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(line).polygon(((W * .58, 0), (W, 0), (W, H), (W * .38, H)), fill=255)
+        return Image.composite(right, left, line.filter(ImageFilter.GaussianBlur(3)))
+    return gradient(mix(c1, (8, 8, 12), .8), c1, c2)
+
+
+def gradient(low, high, top=None, glow=None, strength=110):
+    """A diagonal gradient from [low] bottom left to [high] (then [top]) top right, with one soft glow top right."""
     small = Image.new("RGB", (120, 60))
     px = small.load()
     for y in range(60):
         for x in range(120):
             t = (x / 119) * .6 + (1 - y / 59) * .4  # 0 bottom left .. 1 top right
-            px[x, y] = mix(deep, c1, t / .6) if t < .6 else mix(c1, c2, (t - .6) / .4)
+            if top is None:
+                px[x, y] = mix(low, high, t)
+            else:
+                px[x, y] = mix(low, high, t / .6) if t < .6 else mix(high, top, (t - .6) / .4)
     img = small.resize((W, H), Image.BICUBIC)
-    glow = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(glow).ellipse((W * .55, -H * .6, W * 1.25, H * .7), fill=110)
-    glow = glow.filter(ImageFilter.GaussianBlur(W * .1))
-    return Image.composite(Image.new("RGB", (W, H), mix(c2, (255, 255, 255), .2)), img, glow)
+    light = glow if glow is not None else (mix(top, (255, 255, 255), .2) if top else None)
+    if light is None:
+        return img
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).ellipse((W * .45, -H * .5, W * 1.15, H * .9), fill=strength)
+    mask = mask.filter(ImageFilter.GaussianBlur(W * .1))
+    return Image.composite(Image.new("RGB", (W, H), light), img, mask)
 
 
 def smooth_mask(size, radius):
@@ -145,14 +178,51 @@ def phone(name, scale):
     return body.rotate(90, expand=True) if turned else body
 
 
-def phones(slug, canvas):
-    for name, scale, x, y in PHONES[slug]:
-        shadowed(canvas, phone(name, scale), (x, y), blur=28, offset=(0, 22), strength=170)
+def piece(name, box, scale):
+    """One card cut from a capture, with its own rounded corners and a hairline edge."""
+    capture = Image.open(shots / name).convert("RGB").crop(box)
+    if scale > 1:
+        raise SystemExit(f"{name}: scale {scale} would enlarge it; keep it at 1 or below")
+    size = (round(capture.size[0] * scale), round(capture.size[1] * scale))
+    card = capture.resize(size, Image.LANCZOS).convert("RGBA")
+    radius = round(36 * scale)
+    edge = Image.new("RGBA", size, (0, 0, 0, 0))
+    ImageDraw.Draw(edge).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius, outline=(255, 255, 255, 50), width=2)
+    card.alpha_composite(edge)
+    card.putalpha(smooth_mask(size, radius))
+    return card
+
+
+def scene(slug, canvas):
+    for item in SCENES[slug][1]:
+        if item[0] == "glow":
+            _, name, box = item
+            colors = Image.open(shots / name).convert("RGB").crop(box).resize((40, 40), Image.BOX)
+            light = colors.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(60))
+            mask = Image.new("L", (W, H), 0)
+            ImageDraw.Draw(mask).ellipse((W * .4, -H * .2, W * 1.05, H * 1.2), fill=235)
+            canvas.alpha_composite(_glow(light, mask))
+            continue
+        if item[0] == "phone":
+            _, name, scale, (cx, cy), angle = item
+            layer = phone(name, scale)
+        else:
+            _, name, box, scale, (cx, cy), angle = item
+            layer = piece(name, box, scale)
+        if angle:
+            layer = layer.rotate(angle, resample=Image.BICUBIC, expand=True)
+        shadowed(canvas, layer, (round(cx - layer.size[0] / 2), round(cy - layer.size[1] / 2)), blur=28, offset=(0, 22), strength=170)
+
+
+def _glow(light, mask):
+    layer = light.convert("RGBA")
+    layer.putalpha(mask.filter(ImageFilter.GaussianBlur(80)))
+    return layer
 
 
 def banner(slug, c1, c2, icon=True):
-    canvas = background(rgb(c1), rgb(c2)).convert("RGBA")
-    phones(slug, canvas)
+    canvas = background(SCENES[slug][0], rgb(c1), rgb(c2)).convert("RGBA")
+    scene(slug, canvas)
     if icon:
         picture = Image.open(repo / "assets" / "icons" / f"{slug}.png").convert("RGBA").resize((112, 112), Image.LANCZOS)
         shadowed(canvas, picture, (60, 56), blur=12, offset=(0, 8), strength=110)
@@ -162,7 +232,7 @@ def banner(slug, c1, c2, icon=True):
 if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for slug, (c1, c2) in LOOKS.items():
-        if slug not in PHONES or not (repo / "packages" / slug).is_dir():
+        if slug not in SCENES or not (repo / "packages" / slug).is_dir():
             print(slug, "skipped: no capture yet")
             continue
         target = out / f"{slug}.webp"
