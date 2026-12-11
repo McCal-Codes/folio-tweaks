@@ -1,6 +1,6 @@
 {
   "name": "Folio Community Tweaks",
-  "description": "The jailbreak-inspired tweaks for Folio: Cabinet, Harborline, Roll Call, Palette, Afterglow, Flipbook, Duet and StandBy 2. Each one is re-created from scratch for Folio and only switches on something Folio can already do.",
+  "description": "The jailbreak-inspired tweaks for Folio: Cabinet, Harborline, Roll Call, Palette, Afterglow, Flipbook, Duet and StandBy 2. Each one is re-created from scratch for Folio and only switches on something Folio can already do. Also Fold Live by 3n1r0pia, a fold animation app made to work with Folio.",
   "icon": "assets/icon.png",
   "issuesUrl": "https://github.com/McCal-Codes/folio-tweaks/issues",
   "featured": [
@@ -19,6 +19,11 @@
         "image": "assets/banners/cabinet.webp",
         "title": "Cabinet",
         "package": "com.mccal.folio.cabinet"
+      },
+      {
+        "image": "assets/banners/fold-live.webp",
+        "title": "Fold Live",
+        "package": "org.foldlive"
       },
       {
         "image": "assets/banners/standby-2.webp",
