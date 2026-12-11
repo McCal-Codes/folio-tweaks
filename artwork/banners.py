@@ -48,7 +48,8 @@ LOOKS = {
 # Each banner's scene, so no two look alike: a background style, a color scheme, and what stands on it, back to front.
 # ("phone", capture, scale, (cx, cy), angle[, "reflect"]): a capture in the cover phone's outline, centered at (cx, cy);
 #     "reflect" stands it on a glossy surface.
-# ("piece", capture, (left, top, right, bottom), scale, (cx, cy), angle): one real card cut from a capture, floating.
+# ("piece", capture, (left, top, right, bottom), scale, (cx, cy), angle[, radius]): one real card cut from a capture,
+#     floating; radius is the card's own corner radius in the capture (36 if left out), or "pill" for fully round ends.
 # ("glow", capture, box): the colors of that part of a capture, blurred into light behind what follows.
 # Faint shapes behind the phones hint at what the tweak does; they are never drawn over a capture:
 # ("rings", (cx, cy), first radius, step, count, color, alpha), ("arcs", (cx, cy), radii, (from, to), color, alpha),
@@ -61,11 +62,13 @@ SCENES = {
     "cabinet": ("light", "analogous", [
         ("rings", (500, 330), 70, 64, 6, "deep", 110),
         ("phone", "cabinet-1.webp", .62, (900, 520), 8)]),
-    # Analogous warm, near black: the album's own colors as light, and sound rings around the player.
+    # Analogous warm, near black: the album's own colors as light, sound rings around the player, and both places
+    # Afterglow colors: the Now Playing card and, above it, the island with its sound bars in the album's color.
     "colored-albums": ("dark", "analogous", [
         ("glow", "colored-albums-1.webp", (536, 436, 640, 544)),  # the album art
-        ("rings", (880, 360), 250, 56, 5, "white", 120),
-        ("piece", "colored-albums-1.webp", (510, 410, 896, 800), 1, (880, 360), -5)]),
+        ("rings", (880, 400), 250, 56, 5, "white", 120),
+        ("piece", "colored-albums-1.webp", (511, 411, 897, 798), 1, (900, 430), -5, 60),  # the card, cut on its own edge
+        ("piece", "colored-albums-2.webp", (366, 21, 618, 110), 1, (680, 150), 3, "pill")]),
     # Analogous violet: the ground folds at the card's middle, like the phone Duet follows.
     "duet": ("flat", "analogous", [
         ("fold", 890, "a2", 120),
@@ -293,14 +296,14 @@ def phone(name, scale):
     return body.rotate(90, expand=True) if turned else body
 
 
-def piece(name, box, scale):
-    """One card cut from a capture, with its own rounded corners and a hairline edge."""
+def piece(name, box, scale, corner=36):
+    """One card cut from a capture, with its own rounded corners (or fully round ends) and a hairline edge."""
     capture = Image.open(shots / name).convert("RGB").crop(box)
     if scale > 1:
         raise SystemExit(f"{name}: scale {scale} would enlarge it; keep it at 1 or below")
     size = (round(capture.size[0] * scale), round(capture.size[1] * scale))
     card = capture.resize(size, Image.LANCZOS).convert("RGBA")
-    radius = round(36 * scale)
+    radius = size[1] // 2 if corner == "pill" else round(corner * scale)
     edge = Image.new("RGBA", size, (0, 0, 0, 0))
     ImageDraw.Draw(edge).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius, outline=(255, 255, 255, 50), width=2)
     card.alpha_composite(edge)
@@ -325,8 +328,8 @@ def scene(slug, canvas, colors):
             _, name, scale, (cx, cy), angle, *extra = item
             layer = phone(name, scale)
         else:
-            _, name, box, scale, (cx, cy), angle = item
-            layer, extra = piece(name, box, scale), ()
+            _, name, box, scale, (cx, cy), angle, *extra = item
+            layer = piece(name, box, scale, *extra)
         if angle:
             layer = layer.rotate(angle, resample=Image.BICUBIC, expand=True)
         at = (round(cx - layer.size[0] / 2), round(cy - layer.size[1] / 2))
