@@ -8,17 +8,24 @@ with a real screen capture of the tweak in it. Nothing on a screen is drawn: eve
 enlarged, so it stays sharp. The lower left stays plain, because that is where Folio writes the banner's title, the
 package's name, over a shade.
 
+Colors follow color theory: each scene names a scheme (analogous, complementary, split complementary or one hue), and every
+accent color is turned from the package's tint on the color wheel, the complement kept to a small accent (60-30-10).
+Faint shapes behind the phones hint at what the tweak does. The script measures the white title's contrast where Folio
+writes it and stops if it falls under 3:1 on the picture or 4.5:1 with Folio's shade (WCAG 1.4.3).
+
 It also writes each package's page picture (assets/heroes/), the same banner without the icon, cut to 2:1. The captures
 live in artwork/shots/ (taken on the Fold emulator); SCENES says what each banner shows and where. Re-run after a
 capture, a placement, an icon or a color changes:
 
     python3 artwork/banners.py
 
-Requires Pillow. The WEBPs are checked in, so a build never needs it. Nothing here moves: a banner is a still picture.
+Requires Pillow and NumPy. The WEBPs are checked in, so a build never needs it. Nothing here moves: a banner is a still picture.
 """
+import colorsys
 import pathlib
 
-from PIL import Image, ImageDraw, ImageFilter
+import numpy
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 W, H = 1280, 720
 repo = pathlib.Path(__file__).resolve().parent.parent
@@ -38,32 +45,58 @@ LOOKS = {
     "standby-2": ("#FF3B30", "#3A0A0A"),
 }
 
-# Each banner's scene, so no two look alike: a background style and what stands on it, back to front.
-# ("phone", capture, scale, (cx, cy), angle): a capture in the cover phone's outline, centered at (cx, cy).
+# Each banner's scene, so no two look alike: a background style, a color scheme, and what stands on it, back to front.
+# ("phone", capture, scale, (cx, cy), angle[, "reflect"]): a capture in the cover phone's outline, centered at (cx, cy);
+#     "reflect" stands it on a glossy surface.
 # ("piece", capture, (left, top, right, bottom), scale, (cx, cy), angle): one real card cut from a capture, floating.
 # ("glow", capture, box): the colors of that part of a capture, blurred into light behind what follows.
+# Faint shapes behind the phones hint at what the tweak does; they are never drawn over a capture:
+# ("rings", (cx, cy), first radius, step, count, color, alpha), ("arcs", (cx, cy), radii, (from, to), color, alpha),
+# ("grid", (vanishing x, y), color, alpha), ("blobs", [(cx, cy, radius, color)], alpha), ("fold", x, color, alpha).
+# A color is "c1"/"c2" (the package's own), "white", or a name from the scheme (see accents()).
 # A scale is never above 1, so nothing is enlarged; an angle is in degrees, counterclockwise. A capture wider than tall is
 # the phone on its side (StandBy). Things may run off any edge, as in Chariz's and Havoc's featured banners.
 SCENES = {
-    "cabinet": ("light", [("phone", "cabinet-1.webp", .62, (900, 520), 8)]),
-    "colored-albums": ("dark", [
+    # Analogous blues, light: rings from where the panel opens, a long press spreading out.
+    "cabinet": ("light", "analogous", [
+        ("rings", (500, 330), 70, 64, 6, "deep", 110),
+        ("phone", "cabinet-1.webp", .62, (900, 520), 8)]),
+    # Analogous warm, near black: the album's own colors as light, and sound rings around the player.
+    "colored-albums": ("dark", "analogous", [
         ("glow", "colored-albums-1.webp", (536, 436, 640, 544)),  # the album art
+        ("rings", (880, 360), 250, 56, 5, "white", 120),
         ("piece", "colored-albums-1.webp", (510, 410, 896, 800), 1, (880, 360), -5)]),
-    "duet": ("flat", [("piece", "duet-1.webp", (42, 900, 942, 1594), .76, (890, 340), 0)]),
-    "effect-tilt": ("light", [
+    # Analogous violet: the ground folds at the card's middle, like the phone Duet follows.
+    "duet": ("flat", "analogous", [
+        ("fold", 890, "a2", 120),
+        ("piece", "duet-1.webp", (42, 900, 942, 1594), .76, (890, 340), 0)]),
+    # Analogous indigo and cyan, light: a grid running into the distance, for depth.
+    "effect-tilt": ("light", "analogous", [
+        ("grid", (1560, 300), "deep", 70),
         ("phone", "effect-tilt-1.webp", .32, (740, 470), -12),
         ("phone", "effect-tilt-2.webp", .32, (1010, 400), -12)]),
-    "flipbook": ("gradient", [
+    # Analogous teal and green: arcs following the fan, a page turning.
+    "flipbook": ("gradient", "analogous", [
+        ("arcs", (880, 1380), (1180, 1250, 1320, 1390), (228, 312), "white", 110),
         ("phone", "flipbook-3.webp", .34, (690, 480), 9),
         ("phone", "flipbook-2.webp", .34, (1070, 480), -9),
         ("phone", "flipbook-1.webp", .34, (880, 430), 0)]),
-    "harborline": ("gradient", [("phone", "harborline-2.webp", .78, (830, 559), 0)]),
-    "palette": ("flat", [
+    # Split complementary: indigo with a warm pink light, the dock up close.
+    "harborline": ("gradient", "split", [
+        ("rings", (380, 300), 60, 70, 4, "white", 60),
+        ("phone", "harborline-2.webp", .78, (900, 559), 0)]),
+    # 60-30-10: amber ground, warm analogous light, and one complementary blue, the color of the cards.
+    "palette": ("flat", "complementary", [
+        ("blobs", [(560, 110, 170, "a1"), (1220, 120, 150, "c2"), (1180, 690, 210, "k1")], 170),
         ("piece", "roll-call-1.webp", (44, 1504, 940, 1754), .62, (920, 560), 2),
         ("piece", "roll-call-1.webp", (44, 1104, 940, 1474), .62, (850, 350), -2),
         ("piece", "roll-call-1.webp", (44, 900, 940, 1075), .62, (900, 140), 3)]),
-    "roll-call": ("split", [("phone", "roll-call-2.webp", .50, (835, 760), 0)]),
-    "standby-2": ("dark", [("phone", "standby-2-2.webp", .42, (809, 341), 0)]),
+    # Analogous red and violet meeting on a slant: rings from the camera, a notification arriving.
+    "roll-call": ("split", "analogous", [
+        ("rings", (835, 230), 120, 62, 4, "white", 70),
+        ("phone", "roll-call-2.webp", .50, (835, 760), 0)]),
+    # One red on near black (monochrome), the phone on its side on a glossy nightstand.
+    "standby-2": ("dark", "mono", [("phone", "standby-2-2.webp", .42, (809, 318), 0, "reflect")]),
 }
 
 # The Galaxy Z Fold7's cover phone, from Samsung's published sizes: 158.4 x 72.8 mm folded around a 6.5 inch 21:9
@@ -86,10 +119,32 @@ def mix(a, b, t):
     return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
+def turn(c, degrees):
+    """[c] with its hue turned on the color wheel, keeping its lightness and saturation."""
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in c))
+    return tuple(round(v * 255) for v in colorsys.hls_to_rgb((h + degrees / 360) % 1, l, s))
+
+
+# The colors a scheme adds to the package's own two, all turned from its tint (c1) on the color wheel. A scene may only
+# use its own scheme's colors, so its accents stay in harmony with the ground.
+SCHEMES = {
+    "mono": {},
+    "analogous": {"a1": -30, "a2": 30},
+    "complementary": {"a1": -30, "a2": 30, "k1": 180},  # mostly analogous, the complement only as the small accent
+    "split": {"s1": 150, "s2": 210},
+}
+
+
+def palette(scheme, c1, c2):
+    colors = {"c1": c1, "c2": c2, "white": (255, 255, 255), "deep": mix(c1, (8, 8, 12), .45)}
+    colors.update({name: turn(c1, d) for name, d in SCHEMES[scheme].items()})
+    return colors
+
+
 def background(style, c1, c2):
     """The scene's ground, in the package's two colors."""
-    if style == "light":  # pale, nearly white at the top right
-        return gradient(mix(c1, (255, 255, 255), .55), mix(c2, (255, 255, 255), .82), glow=(255, 255, 255))
+    if style == "light":  # pale at the top right, deepening to the tint where the title sits, so white words stay legible
+        return gradient(mix(c1, (8, 8, 12), .3), mix(c1, (255, 255, 255), .6), mix(c2, (255, 255, 255), .85), glow=(255, 255, 255))
     if style == "flat":  # one deep color with a soft light behind the right side
         return gradient(mix(c1, (8, 8, 12), .55), mix(c1, (8, 8, 12), .35), glow=mix(c2, (255, 255, 255), .1), strength=70)
     if style == "dark":  # near black, lit by the package's color
@@ -123,6 +178,53 @@ def gradient(low, high, top=None, glow=None, strength=110):
     return Image.composite(Image.new("RGB", (W, H), light), img, mask)
 
 
+def calm():
+    """Where accents may show: everywhere but the lower left, where the title goes."""
+    mask = Image.new("L", (W, H), 255)
+    ImageDraw.Draw(mask).ellipse((-W * .35, H * .45, W * .55, H * 1.5), fill=20)
+    return mask.filter(ImageFilter.GaussianBlur(90))
+
+
+def accent(item, colors):
+    """A faint shape behind the phones (see SCENES), drawn at twice the size and scaled down for smooth lines."""
+    kind, k = item[0], 2
+    big = Image.new("RGBA", (W * k, H * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    if kind == "rings":
+        _, (cx, cy), r0, step, n, color, alpha = item
+        for i in range(n):
+            r = (r0 + i * step) * k
+            d.ellipse((cx * k - r, cy * k - r, cx * k + r, cy * k + r), outline=colors[color] + (round(alpha * (1 - i / n)),), width=3 * k)
+    elif kind == "arcs":
+        _, (cx, cy), radii, (start, end), color, alpha = item
+        for i, r in enumerate(radii):
+            r *= k
+            d.arc((cx * k - r, cy * k - r, cx * k + r, cy * k + r), start, end, fill=colors[color] + (round(alpha * (1 - i / len(radii))),), width=4 * k)
+    elif kind == "grid":  # one-point perspective: lines run to the vanishing point, uprights close in as they near it
+        _, (vx, vy), color, alpha = item
+        for y in range(-1400, H + 1500, 150):
+            d.line((vx * k, vy * k, -100 * k, y * k), fill=colors[color] + (alpha,), width=2 * k)
+        x, gap = -100, 300
+        while vx - x > 40 and gap > 6:
+            d.line((x * k, 0, x * k, H * k), fill=colors[color] + (alpha,), width=2 * k)
+            x, gap = x + gap, gap * .78
+    elif kind == "blobs":  # soft pools of light, blurred well past any edge
+        _, spots, alpha = item
+        for cx, cy, r, color in spots:
+            d.ellipse(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), fill=colors[color] + (alpha,))
+        big = big.filter(ImageFilter.GaussianBlur(70 * k))
+    elif kind == "fold":  # the left half in shade, a lit seam where the two halves meet
+        _, x, color, alpha = item
+        d.rectangle((0, 0, x * k, H * k), fill=(0, 0, 0, alpha))
+        d.line((x * k, 0, x * k, H * k), fill=colors[color] + (min(255, alpha + 60),), width=3 * k)
+        big = big.filter(ImageFilter.GaussianBlur(2 * k))
+    else:
+        raise SystemExit(f"unknown accent {kind}")
+    layer = big.resize((W, H), Image.LANCZOS)
+    layer.putalpha(ImageChops.multiply(layer.split()[-1], calm()))
+    return layer
+
+
 def smooth_mask(size, radius):
     """A rounded rectangle drawn at four times the size and scaled down, for clean corners."""
     big = Image.new("L", (size[0] * 4, size[1] * 4), 0)
@@ -137,11 +239,17 @@ def shadowed(canvas, layer, at, blur=26, offset=(0, 16), strength=140):
     alpha = layer.split()[-1].point(lambda a: a * strength // 255)
     shadow.paste((0, 0, 0, 255), (pad, pad), alpha)
     shadow = shadow.filter(ImageFilter.GaussianBlur(blur))
-    for img, (x, y) in ((shadow, (at[0] - pad + offset[0], at[1] - pad + offset[1])), (layer, at)):
-        left, top = max(0, -x), max(0, -y)
-        right, bottom = min(img.size[0], W - x), min(img.size[1], H - y)
-        if right > left and bottom > top:
-            canvas.alpha_composite(img.crop((left, top, right, bottom)), (x + left, y + top))
+    place(canvas, shadow, (at[0] - pad + offset[0], at[1] - pad + offset[1]))
+    place(canvas, layer, at)
+
+
+def place(canvas, img, at):
+    """Pastes [img] at [at], cutting off what runs past the canvas."""
+    x, y = at
+    left, top = max(0, -x), max(0, -y)
+    right, bottom = min(img.size[0], W - x), min(img.size[1], H - y)
+    if right > left and bottom > top:
+        canvas.alpha_composite(img.crop((left, top, right, bottom)), (x + left, y + top))
 
 
 def phone(name, scale):
@@ -168,7 +276,14 @@ def phone(name, scale):
     d.rounded_rectangle((ox + frame * k, frame * k, ox + (bw - frame) * k - 1, (bh - frame) * k - 1), (corner - frame) * k, fill=(6, 6, 8, 255))
     body = big.resize((bw + 2 * key, bh), Image.LANCZOS)
     screen = capture.resize((sw, sh), Image.LANCZOS).convert("RGBA")
-    screen.putalpha(smooth_mask((sw, sh), max(4, corner - side)))
+    mask = smooth_mask((sw, sh), max(4, corner - side))
+    screen.putalpha(mask)
+    # A faint sheen across the glass from the top left corner, as on a real screen under light.
+    sheen = Image.new("RGBA", (sw, sh), (255, 255, 255, 0))
+    yy, xx = numpy.mgrid[0:sh, 0:sw]
+    fade = numpy.clip(34 * (1 - (xx / sw + yy / sh) / .9), 0, 34).astype(numpy.uint8)  # gone by the middle
+    sheen.putalpha(ImageChops.multiply(Image.fromarray(fade, "L"), mask))
+    screen.alpha_composite(sheen)
     body.alpha_composite(screen, (key + side, end))
     hole = round(HOLE_MM * mm)
     hx, hy = key + side + sw // 2 - hole // 2, end + round(HOLE_TOP_MM * mm) - hole // 2
@@ -193,25 +308,36 @@ def piece(name, box, scale):
     return card
 
 
-def scene(slug, canvas):
-    for item in SCENES[slug][1]:
+def scene(slug, canvas, colors):
+    for item in SCENES[slug][2]:
+        if item[0] in ("rings", "arcs", "grid", "blobs", "fold"):
+            canvas.alpha_composite(accent(item, colors))
+            continue
         if item[0] == "glow":
             _, name, box = item
-            colors = Image.open(shots / name).convert("RGB").crop(box).resize((40, 40), Image.BOX)
-            light = colors.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(60))
+            art = Image.open(shots / name).convert("RGB").crop(box).resize((40, 40), Image.BOX)
+            light = art.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(60))
             mask = Image.new("L", (W, H), 0)
             ImageDraw.Draw(mask).ellipse((W * .4, -H * .2, W * 1.05, H * 1.2), fill=235)
             canvas.alpha_composite(_glow(light, mask))
             continue
         if item[0] == "phone":
-            _, name, scale, (cx, cy), angle = item
+            _, name, scale, (cx, cy), angle, *extra = item
             layer = phone(name, scale)
         else:
             _, name, box, scale, (cx, cy), angle = item
-            layer = piece(name, box, scale)
+            layer, extra = piece(name, box, scale), ()
         if angle:
             layer = layer.rotate(angle, resample=Image.BICUBIC, expand=True)
-        shadowed(canvas, layer, (round(cx - layer.size[0] / 2), round(cy - layer.size[1] / 2)), blur=28, offset=(0, 22), strength=170)
+        at = (round(cx - layer.size[0] / 2), round(cy - layer.size[1] / 2))
+        if "reflect" in extra:  # mirrored below, fading out within a third of its height
+            mirror = layer.transpose(Image.FLIP_TOP_BOTTOM)
+            fade = Image.linear_gradient("L").resize(mirror.size).point(lambda v: max(0, 70 - v * 70 // 85))
+            mirror.putalpha(ImageChops.multiply(mirror.split()[-1], fade))
+            place(canvas, mirror, (at[0], at[1] + layer.size[1] + 4))
+            shadowed(canvas, layer, at, blur=20, offset=(0, 6), strength=120)
+            continue
+        shadowed(canvas, layer, at, blur=28, offset=(0, 22), strength=170)
 
 
 def _glow(light, mask):
@@ -221,12 +347,27 @@ def _glow(light, mask):
 
 
 def banner(slug, c1, c2, icon=True):
-    canvas = background(SCENES[slug][0], rgb(c1), rgb(c2)).convert("RGBA")
-    scene(slug, canvas)
+    style, scheme, _ = SCENES[slug]
+    c1, c2 = rgb(c1), rgb(c2)
+    canvas = background(style, c1, c2).convert("RGBA")
+    scene(slug, canvas, palette(scheme, c1, c2))
     if icon:
         picture = Image.open(repo / "assets" / "icons" / f"{slug}.png").convert("RGBA").resize((112, 112), Image.LANCZOS)
         shadowed(canvas, picture, (60, 56), blur=12, offset=(0, 8), strength=110)
     return canvas.convert("RGB")
+
+
+def contrast(img, shade):
+    """White's contrast with the brightest part (95th percentile) of where Folio writes the title, with or without the
+    shade Folio lays under it (clear down to 35% of the height, then to 85% black at the bottom)."""
+    px = numpy.asarray(img, dtype=float) / 255
+    if shade:
+        t = numpy.linspace(0, 1, H)[:, None, None]
+        px = px * (1 - numpy.clip((t - .35) / .65, 0, 1) * .85)
+    px = px[560:690, 40:480]  # Folio writes the title here: a long name such as Harborline ends near x 470
+    lin = numpy.where(px <= .04045, px / 12.92, ((px + .055) / 1.055) ** 2.4)
+    lum = numpy.percentile(lin @ [.2126, .7152, .0722], 95)
+    return 1.05 / (lum + .05)
 
 
 if __name__ == "__main__":
@@ -236,12 +377,17 @@ if __name__ == "__main__":
             print(slug, "skipped: no capture yet")
             continue
         target = out / f"{slug}.webp"
-        banner(slug, c1, c2).save(target, "WEBP", quality=86, method=6)
+        picture = banner(slug, c1, c2)
+        # The title is large text (WCAG 1.4.3): at least 3:1 on the picture alone, and 4.5:1 with Folio's shade.
+        bare, shaded = contrast(picture, False), contrast(picture, True)
+        if bare < 3 or shaded < 4.5:
+            raise SystemExit(f"{slug}: the title would be hard to read (white is {bare:.1f}:1, {shaded:.1f}:1 shaded)")
+        picture.save(target, "WEBP", quality=86, method=6)
         # The page's own picture is the same, without the icon (the page shows the icon and name beside it), and 2:1,
         # the shape of the frame a package's page shows it in: the bottom 80 px, where the phones run off, is left out.
         hero = repo / "assets" / "heroes" / f"{slug}.webp"
         banner(slug, c1, c2, icon=False).crop((0, 0, W, W // 2)).save(hero, "WEBP", quality=86, method=6)
-        print(slug, target.stat().st_size, hero.stat().st_size)
+        print(f"{slug}: {target.stat().st_size} + {hero.stat().st_size} bytes, title {bare:.1f}:1 ({shaded:.1f}:1 shaded)")
     missing = sorted(p.name for p in (repo / "packages").iterdir() if p.is_dir() and p.name not in LOOKS)
     if missing:
         raise SystemExit(f"No banner colors for: {', '.join(missing)}. Add them to LOOKS.")
