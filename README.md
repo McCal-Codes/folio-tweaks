@@ -28,9 +28,9 @@ the same one the SDK documents.
 
 ```
 packages/<name>/    manifest.json, depiction.json and tweaks.json (effect.json for a page effect) for one tweak
-assets/             the source's icon, each tweak's icon, page picture and screenshots
-artwork/            the drawings behind those pictures, and generate.py, which draws them
-source.json         the source's name, description and featured package
+assets/             the source's icon, each tweak's icon, page picture, banner and screenshots
+artwork/            the drawings behind those pictures, generate.py, which draws them, and banners.py
+source.json         the source's name, description, featured package and banners
 revoked.json        versions this source pulls, or marks broken on some Folio releases; signed with the index
 tools/build.py      packs the packages, builds the index and signs it
 tools/folio-pkg.py  the validator, copied from Folio

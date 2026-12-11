@@ -188,6 +188,9 @@ def build_index(source: dict, packages: list[dict], key: pathlib.Path | None = N
             index[optional] = source[optional]
     if source.get("featured"):
         index["featured"] = source["featured"]
+    # The banner carousel (Folio 0.7.0 beta 9). In the index, so the source's signature covers it.
+    if source.get("banners"):
+        index["banners"] = source["banners"]
     index["packages"] = []
     for manifest, download in packages:
         entry = {"id": manifest["id"], "version": manifest["version"]}
