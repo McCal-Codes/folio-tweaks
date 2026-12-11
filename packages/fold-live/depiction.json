@@ -1,0 +1,43 @@
+{
+  "$schema": "https://folio.mccal.dev/schema/v1/depiction.schema.json",
+  "format": 1,
+  "tint": "#7348F6",
+  "blocks": [
+    {
+      "type": "hero",
+      "image": "assets/heroes/fold-live.webp"
+    },
+    {
+      "type": "markdown",
+      "text": "Fold Live plays a glass animation on both screens while you open and close your Fold. It is an app of its own, made by 3n1r0pia to work with Folio: the screen it opens to is a picture of Folio's own Home, on the same wallpaper, with the same rounded corners, so it is never black.\n\nChoose Clear, Blur or Liquid glass on its Home tab, and fine-tune the material, the blur and the Liquid Glass edge on its Effect tab. Motion glass changes the perspective as you tilt the phone during the fold.\n\nFolio shares its Home picture only with the real Fold Live, checked by the key it is signed with, and only while you have picked Fold Live to animate the fold in Folio's settings. While Fold Live's animation is on, Folio pauses its own fold effect, Duet, so the two never play at once.\n\nFold Live is built on Duo Fold Live by joeconsorti and contributors (MIT). It is made for the Galaxy Z Fold 8 and is not guaranteed on other foldables."
+    },
+    {
+      "type": "featureList",
+      "items": [
+        "Clear, Blur and Liquid glass",
+        "Opens to a picture of Folio's own Home, never a black screen",
+        "Uses Folio's wallpaper and screen corners automatically",
+        "Motion glass follows how you tilt the phone",
+        "A Quick Settings tile turns it on and off"
+      ]
+    },
+    {
+      "type": "compatibility",
+      "screens": [
+        "cover",
+        "inner"
+      ],
+      "fallback": "Fold Live needs Shizuku running, and asks for display over other apps and an accessibility service during setup. Without Folio 0.7.0 beta 9 or later it can't read Folio's Home picture."
+    },
+    {
+      "type": "link",
+      "title": "Fold Live on GitHub",
+      "url": "https://github.com/3n1r0pia/fold-live"
+    },
+    {
+      "type": "link",
+      "title": "Report a problem with Fold Live",
+      "url": "https://github.com/3n1r0pia/fold-live/issues"
+    }
+  ]
+}

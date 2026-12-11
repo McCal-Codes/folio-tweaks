@@ -1,0 +1,40 @@
+{
+  "$schema": "https://folio.mccal.dev/schema/v1/manifest.schema.json",
+  "format": 1,
+  "id": "org.foldlive",
+  "name": "Fold Live",
+  "version": "1.1",
+  "author": {
+    "name": "3n1r0pia",
+    "url": "https://github.com/3n1r0pia"
+  },
+  "minFolio": "0.7.0",
+  "section": "apps",
+  "kind": [
+    "externalApp"
+  ],
+  "permissions": [],
+  "screens": [
+    "cover",
+    "inner"
+  ],
+  "icon": "assets/icons/fold-live.png",
+  "depiction": "depiction.json",
+  "license": "MIT",
+  "description": "A glass folding animation that plays on both screens as you open and close the phone, using a picture of Folio's own Home.",
+  "via": [
+    {
+      "store": "obtainium",
+      "id": "org.foldlive",
+      "repoUrl": "https://github.com/3n1r0pia/fold-live"
+    }
+  ],
+  "requires": {
+    "features": [
+      "link.homeSnapshot"
+    ]
+  },
+  "depends": [
+    "com.mccal.folio (>= 0.7.0~beta.9)"
+  ]
+}

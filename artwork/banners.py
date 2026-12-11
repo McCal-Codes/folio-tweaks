@@ -43,6 +43,8 @@ LOOKS = {
     "palette": ("#FF9F0A", "#FFD60A"),
     "roll-call": ("#FF3B30", "#AF52DE"),
     "standby-2": ("#FF3B30", "#3A0A0A"),
+    # An app of its own: its brand's blue and coral, with the violet that joins them in its banner (artwork/fold-live/).
+    "fold-live": ("#3469FE", "#F0746C", "#7348F6"),
 }
 
 # Each banner's scene, so no two look alike: a background style, a color scheme, and what stands on it, back to front.
@@ -54,6 +56,8 @@ LOOKS = {
 # Faint shapes behind the phones hint at what the tweak does; they are never drawn over a capture:
 # ("rings", (cx, cy), first radius, step, count, color, alpha), ("arcs", (cx, cy), radii, (from, to), color, alpha),
 # ("grid", (vanishing x, y), color, alpha), ("blobs", [(cx, cy, radius, color)], alpha), ("fold", x, color, alpha).
+# An app with its own look uses its own: the "brand" background (its three colors, left to right) and ("mark", (cx, cy),
+# height, angle), its mark redrawn as shapes (Fold Live's, from artwork/fold-live/).
 # A color is "c1"/"c2" (the package's own), "white", or a name from the scheme (see accents()).
 # A scale is never above 1, so nothing is enlarged; an angle is in degrees, counterclockwise. A capture wider than tall is
 # the phone on its side (StandBy). Things may run off any edge, as in Chariz's and Havoc's featured banners.
@@ -98,6 +102,11 @@ SCENES = {
     "roll-call": ("split", "analogous", [
         ("rings", (835, 230), 120, 62, 4, "white", 70),
         ("phone", "roll-call-2.webp", .50, (835, 760), 0)]),
+    # Fold Live, an app of its own, in its own colors: blue to coral, close to blue's split complement, joined through
+    # violet as in its banner, and its mark, three glass panels fanned from a hinge, large, with arcs from the hinge.
+    "fold-live": ("brand", "split", [
+        ("arcs", (930, 640), (300, 380, 460, 540), (205, 335), "white", 120),
+        ("mark", (930, 400), 470, 0)]),
     # One red on near black (monochrome), the phone on its side on a glossy nightstand.
     "standby-2": ("dark", "mono", [("phone", "standby-2-2.webp", .42, (809, 318), 0, "reflect")]),
 }
@@ -144,8 +153,10 @@ def palette(scheme, c1, c2):
     return colors
 
 
-def background(style, c1, c2):
-    """The scene's ground, in the package's two colors."""
+def background(style, c1, c2, c3=None):
+    """The scene's ground, in the package's two colors (three for a brand gradient)."""
+    if style == "brand":  # a brand's own gradient, left to right through its middle color, deepened a little under the title
+        return brand_gradient(mix(c1, (8, 8, 12), .2), c3, c2)
     if style == "light":  # pale at the top right, deepening to the tint where the title sits, so white words stay legible
         return gradient(mix(c1, (8, 8, 12), .3), mix(c1, (255, 255, 255), .6), mix(c2, (255, 255, 255), .85), glow=(255, 255, 255))
     if style == "flat":  # one deep color with a soft light behind the right side
@@ -160,7 +171,18 @@ def background(style, c1, c2):
     return gradient(mix(c1, (8, 8, 12), .8), c1, c2)
 
 
-def gradient(low, high, top=None, glow=None, strength=110):
+def brand_gradient(left, middle, right, size=(W, H)):
+    """Three colors left to right, tilted a little (lower left first), as Fold Live's banner draws its own."""
+    small = Image.new("RGB", (120, 60))
+    px = small.load()
+    for y in range(60):
+        for x in range(120):
+            t = (x / 119) * .85 + (1 - y / 59) * .15
+            px[x, y] = mix(left, middle, t / .5) if t < .5 else mix(middle, right, (t - .5) / .5)
+    return small.resize(size, Image.BICUBIC)
+
+
+def gradient(low, high, top=None, glow=None, strength=110):  # strength 0: no glow
     """A diagonal gradient from [low] bottom left to [high] (then [top]) top right, with one soft glow top right."""
     small = Image.new("RGB", (120, 60))
     px = small.load()
@@ -173,7 +195,7 @@ def gradient(low, high, top=None, glow=None, strength=110):
                 px[x, y] = mix(low, high, t / .6) if t < .6 else mix(high, top, (t - .6) / .4)
     img = small.resize((W, H), Image.BICUBIC)
     light = glow if glow is not None else (mix(top, (255, 255, 255), .2) if top else None)
-    if light is None:
+    if light is None or strength == 0:
         return img
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).ellipse((W * .45, -H * .5, W * 1.15, H * .9), fill=strength)
@@ -246,6 +268,47 @@ def shadowed(canvas, layer, at, blur=26, offset=(0, 16), strength=140):
     place(canvas, layer, at)
 
 
+def fold_live_mark(height, violet):
+    """Fold Live's mark, redrawn from its banner so it stays sharp at any size: three glass panels, the outer two fanned
+    24 degrees from a hinge at the bottom, the front one nearly white with a violet dot."""
+    k = 4
+    w, h = round(height * .58) * k, height * k
+    size = (round(w * 2.6), round(h * 1.12))
+    pivot = (size[0] / 2, h * 1.02)
+    out = Image.new("RGBA", size, (0, 0, 0, 0))
+    left = round(pivot[0] - w / 2)
+    box = (left, round(pivot[1] - h * 1.0), left + w, round(pivot[1] - h * .02))
+    radius = w * .36
+    edge = max(2, round(w * .035))
+    for angle, fill, line in ((24, 105, 175), (-24, 105, 175), (0, 222, 255)):
+        layer = Image.new("RGBA", size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        d.rounded_rectangle(box, radius, fill=(255, 255, 255, fill), outline=(255, 255, 255, line), width=edge)
+        if angle == 0:  # the front panel's dot; the back panels' edges show faintly through its glass
+            x0, y0, x1, y1 = box
+            dot = w * .3
+            cx, cy = (x0 + x1) / 2, y1 - w * .27
+            d.ellipse((cx - dot / 2, cy - dot / 2, cx + dot / 2, cy + dot / 2), fill=violet + (255,))
+        else:
+            layer = layer.rotate(angle, resample=Image.BICUBIC, center=pivot)
+        out.alpha_composite(layer)
+    return out.resize((size[0] // k, size[1] // k), Image.LANCZOS)
+
+
+def fold_live_icon(c1, c2, c3, size=192):
+    """Fold Live's icon in the shape of Folio's tweak icons (192 px, corner 44, a soft light at the top): its gradient
+    and its mark."""
+    k = 4
+    big = brand_gradient(c1, c3, c2, (size * k, size * k)).convert("RGBA")
+    light = Image.new("L", big.size, 0)
+    ImageDraw.Draw(light).ellipse((-size * k * .25, -size * k * .65, size * k * 1.25, size * k * .32), fill=80)
+    big = Image.composite(Image.new("RGBA", big.size, (255, 255, 255, 255)), big, light.filter(ImageFilter.GaussianBlur(size * k * .08)))
+    mark = fold_live_mark(round(size * k * .5), c3)
+    big.alpha_composite(mark, ((big.size[0] - mark.size[0]) // 2, round(size * k * .2)))
+    big.putalpha(smooth_mask(big.size, 44 * k))
+    return big.resize((size, size), Image.LANCZOS)
+
+
 def place(canvas, img, at):
     """Pastes [img] at [at], cutting off what runs past the canvas."""
     x, y = at
@@ -313,6 +376,11 @@ def piece(name, box, scale, corner=36):
 
 def scene(slug, canvas, colors):
     for item in SCENES[slug][2]:
+        if item[0] == "mark":  # a brand's own mark (only Fold Live's so far)
+            _, (cx, cy), height, angle = item
+            layer = fold_live_mark(height, colors["c3"])
+            shadowed(canvas, layer, (round(cx - layer.size[0] / 2), round(cy - layer.size[1] / 2)), blur=30, offset=(0, 18), strength=90)
+            continue
         if item[0] in ("rings", "arcs", "grid", "blobs", "fold"):
             canvas.alpha_composite(accent(item, colors))
             continue
@@ -349,11 +417,14 @@ def _glow(light, mask):
     return layer
 
 
-def banner(slug, c1, c2, icon=True):
+def banner(slug, c1, c2, c3=None, icon=True):
     style, scheme, _ = SCENES[slug]
-    c1, c2 = rgb(c1), rgb(c2)
-    canvas = background(style, c1, c2).convert("RGBA")
-    scene(slug, canvas, palette(scheme, c1, c2))
+    c1, c2, c3 = rgb(c1), rgb(c2), rgb(c3) if c3 else None
+    canvas = background(style, c1, c2, c3).convert("RGBA")
+    colors = palette(scheme, c1, c2)
+    if c3:
+        colors["c3"] = c3
+    scene(slug, canvas, colors)
     if icon:
         picture = Image.open(repo / "assets" / "icons" / f"{slug}.png").convert("RGBA").resize((112, 112), Image.LANCZOS)
         shadowed(canvas, picture, (60, 56), blur=12, offset=(0, 8), strength=110)
@@ -375,12 +446,14 @@ def contrast(img, shade):
 
 if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
-    for slug, (c1, c2) in LOOKS.items():
+    c1, c2, c3 = (rgb(c) for c in LOOKS["fold-live"])
+    fold_live_icon(c1, c2, c3).save(repo / "assets" / "icons" / "fold-live.png")
+    for slug, colors in LOOKS.items():
         if slug not in SCENES or not (repo / "packages" / slug).is_dir():
             print(slug, "skipped: no capture yet")
             continue
         target = out / f"{slug}.webp"
-        picture = banner(slug, c1, c2)
+        picture = banner(slug, *colors)
         # The title is large text (WCAG 1.4.3): at least 3:1 on the picture alone, and 4.5:1 with Folio's shade.
         bare, shaded = contrast(picture, False), contrast(picture, True)
         if bare < 3 or shaded < 4.5:
@@ -389,7 +462,7 @@ if __name__ == "__main__":
         # The page's own picture is the same, without the icon (the page shows the icon and name beside it), and 2:1,
         # the shape of the frame a package's page shows it in: the bottom 80 px, where the phones run off, is left out.
         hero = repo / "assets" / "heroes" / f"{slug}.webp"
-        banner(slug, c1, c2, icon=False).crop((0, 0, W, W // 2)).save(hero, "WEBP", quality=86, method=6)
+        banner(slug, *colors, icon=False).crop((0, 0, W, W // 2)).save(hero, "WEBP", quality=86, method=6)
         print(f"{slug}: {target.stat().st_size} + {hero.stat().st_size} bytes, title {bare:.1f}:1 ({shaded:.1f}:1 shaded)")
     missing = sorted(p.name for p in (repo / "packages").iterdir() if p.is_dir() and p.name not in LOOKS)
     if missing:
