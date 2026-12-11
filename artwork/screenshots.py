@@ -27,7 +27,7 @@ SHOTS = {
     "duet": [("duet-1.webp", None, "duet-1.webp"), ("duet-2.webp", None, "duet-2.webp")],
     "effect-tilt": [("effect-tilt-1.webp", None, "effect-tilt-1.webp"), ("effect-tilt-2.webp", None, "effect-tilt-2.webp")],
     "flipbook": [("flipbook-1.webp", None, "flipbook-swipe.webp"), ("flipbook-3.webp", None, "flipbook-3.webp")],
-    "harborline": [("harborline-2.webp", (300, 200, 984, 1400), "harborline-dock.webp")],
+    "harborline": [("harborline-2.webp", (0, 200, 984, 1400), "harborline-dock.webp")],
     # The rest are ready for each package's next version, whose page can then list them.
     "palette": [("roll-call-1.webp", (0, 600, 984, 1900), "palette-1.webp")],
     "roll-call": [("roll-call-1.webp", (0, 250, 984, 1750), "roll-call-1.webp"), ("roll-call-2.webp", (0, 250, 984, 1750), "roll-call-2.webp")],
