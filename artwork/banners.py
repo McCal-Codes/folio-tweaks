@@ -2,15 +2,15 @@
 """Draws the banners Folio's Market shows in a carousel (index.json `banners`) from real screen captures.
 
 One 1280 x 720 (16:9, Sileo's shape) picture per package, after the featured banners of Sileo repos (Chariz, Havoc) and
-the App Store's featured cards: one idea, shown big, from the real thing. The tweak's own screen is a close-up card on
-the right (CARD), one or two whole screens standing upright (SCREENS), or the whole picture fading into the package's
-color on the left (BLEED). Nothing is drawn to
-stand for the tweak: every picture is a crop of a screenshot of Folio, never enlarged, so it stays sharp. The lower left
-stays plain, because that is where Folio writes the banner's title, the package's name, over a shade.
+the App Store's featured cards: the package's icon top left with calm space, and one to three real phones on the right,
+upright and running off an edge. Each phone is the Fold's cover phone, its outline built from Samsung's published sizes,
+with a real screen capture of the tweak in it. Nothing on a screen is drawn: every capture is a screenshot of Folio, never
+enlarged, so it stays sharp. The lower left stays plain, because that is where Folio writes the banner's title, the
+package's name, over a shade.
 
-It also writes each package's page picture (assets/heroes/), the same banner without the icon, cut to 2:1. The captures live in
-artwork/shots/ (taken on the Fold emulator); CARDS says which part of each one is shown. Re-run after a capture, a crop,
-an icon or a color changes:
+It also writes each package's page picture (assets/heroes/), the same banner without the icon, cut to 2:1. The captures
+live in artwork/shots/ (taken on the Fold emulator); PHONES says which ones each banner shows and where. Re-run after a
+capture, a placement, an icon or a color changes:
 
     python3 artwork/banners.py
 
@@ -38,29 +38,32 @@ LOOKS = {
     "standby-2": ("#FF3B30", "#3A0A0A"),
 }
 
-# Which capture each banner shows: (mode, file in artwork/shots, (left, top, right, bottom) in its pixels).
-# CARD: the part is a close-up card CARD_W wide on the right, so it must be at least CARD_W pixels wide.
-# BLEED: the part fills the right BLEED_W of the banner, full height, and fades into the color on its left.
-# SCREENS: (mode, [files]) one or two whole screens, upright, running off the bottom edge, as phones do in Sileo banners.
-# Either way a crop is only ever made smaller, never larger.
-CARDS = {
-    "cabinet": ("card", "cabinet-1.webp", (40, 560, 984, 1400)),
-    "colored-albums": ("card", "colored-albums-1.webp", (364, 300, 984, 845)),
-    "duet": ("card", "duet-1.webp", (0, 880, 984, 1600)),
-    "effect-tilt": ("screens", ["effect-tilt-1.webp", "effect-tilt-2.webp"]),
-    "flipbook": ("screens", ["flipbook-1.webp", "flipbook-2.webp"]),
-    "harborline": ("card", "harborline-2.webp", (364, 420, 984, 1250)),
-    "palette": ("card", "roll-call-1.webp", (0, 880, 984, 1760)),
-    "roll-call": ("card", "roll-call-2.webp", (0, 600, 984, 1500)),
-    "standby-2": ("bleed", "standby-2-2.webp", (0, 0, 1640, 930)),
+# The phones each banner shows: (capture in artwork/shots, scale, x, y), drawn back to front. A capture is a whole
+# screen of the Fold's cover phone, shown in that phone's outline at [scale] (never above 1, so nothing is enlarged)
+# with the outline's top left at (x, y); a phone may run off any edge, as in Chariz's and Havoc's featured banners.
+# A capture wider than tall is the phone on its side (StandBy).
+PHONES = {
+    "cabinet": [("cabinet-1.webp", .42, 760, 70)],
+    "colored-albums": [("colored-albums-2.webp", .36, 560, 150), ("colored-albums-1.webp", .42, 770, 40)],
+    "duet": [("duet-1.webp", .44, 740, -210)],
+    "effect-tilt": [("effect-tilt-1.webp", .34, 580, 150), ("effect-tilt-2.webp", .40, 790, 50)],
+    "flipbook": [("flipbook-3.webp", .32, 500, 190), ("flipbook-2.webp", .32, 890, 190), ("flipbook-1.webp", .38, 660, 60)],
+    "harborline": [("harborline-2.webp", .56, 610, -140)],
+    "palette": [("roll-call-1.webp", .44, 740, -250)],
+    "roll-call": [("roll-call-1.webp", .36, 560, 110), ("roll-call-2.webp", .42, 770, -80)],
+    "standby-2": [("standby-2-2.webp", .40, 350, 100)],
 }
 
-CARD_X, CARD_Y, CARD_W = 600, 48, 620  # the card may run off the bottom edge
-BLEED_W = 860
-SCREEN_H = 800  # a whole screen, shown this tall; its lower part runs off the banner
-SCREEN_RADIUS = 44
-RADIUS = 36
-
+# The Galaxy Z Fold7's cover phone, from Samsung's published sizes: 158.4 x 72.8 mm folded around a 6.5 inch 21:9
+# screen (about 151.7 x 65.0 mm). That leaves 3.9 mm of bezel and frame on each side and 3.35 mm above and below;
+# the corner radius, camera hole and keys are measured from photos of the phone. All are in millimeters, and scaled
+# from the screen's width, so the outline fits the emulator's captures (a little taller than 21:9) without stretching.
+SCREEN_MM = 65.0
+SIDE_MM, END_MM, FRAME_MM = 3.9, 3.35, 1.1
+CORNER_MM = 8.0
+HOLE_MM, HOLE_TOP_MM = 3.4, 3.6
+KEYS_MM = ((0.24, 0.36), (0.42, 0.52))  # volume and power, as fractions of the body's height, on the right side
+KEY_MM = 0.6  # how far a key stands out from the frame
 
 def rgb(h):
     h = h.lstrip("#")
@@ -108,70 +111,48 @@ def shadowed(canvas, layer, at, blur=26, offset=(0, 16), strength=140):
             canvas.alpha_composite(img.crop((left, top, right, bottom)), (x + left, y + top))
 
 
-def card(slug):
-    _, name, box = CARDS[slug]
-    capture = Image.open(shots / name).convert("RGB").crop(box)
-    if capture.size[0] < CARD_W:
-        raise SystemExit(f"{slug}: the crop is {capture.size[0]} px wide; it needs {CARD_W} so it is never enlarged")
-    height = round(capture.size[1] * CARD_W / capture.size[0])
-    picture = capture.resize((CARD_W, height), Image.LANCZOS).convert("RGBA")
-    # A hairline edge, so a dark capture still reads against a dark corner of the gradient.
-    edge = Image.new("RGBA", picture.size, (0, 0, 0, 0))
-    ImageDraw.Draw(edge).rounded_rectangle((0, 0, CARD_W - 1, height - 1), RADIUS, outline=(255, 255, 255, 46), width=2)
-    picture.alpha_composite(edge)
-    picture.putalpha(smooth_mask(picture.size, RADIUS))
-    return picture
-
-
-def bleed(slug, base):
-    """The part fills the right of the banner at full height and fades into [base] towards the left."""
-    _, name, box = CARDS[slug]
-    capture = Image.open(shots / name).convert("RGB").crop(box)
-    scale = H / capture.size[1]
-    if scale > 1:
-        raise SystemExit(f"{slug}: the crop is {capture.size[1]} px tall; it needs {H} so it is never enlarged")
-    picture = capture.resize((round(capture.size[0] * scale), H), Image.LANCZOS)
-    picture = picture.crop((0, 0, min(picture.size[0], BLEED_W), H))
-    fade = Image.new("L", (picture.size[0], 1))
-    for x in range(picture.size[0]):
-        fade.putpixel((x, 0), min(255, round(255 * x / (picture.size[0] * .45))))
-    layer = picture.convert("RGBA")
-    layer.putalpha(fade.resize(picture.size))
-    base.alpha_composite(layer, (W - picture.size[0], 0))
-
-
-def screen(name):
+def phone(name, scale):
+    """A capture inside the cover phone's outline: metal frame, black bezel, rounded screen, camera hole and keys."""
     capture = Image.open(shots / name).convert("RGB")
-    if capture.size[1] < SCREEN_H:
-        raise SystemExit(f"{name}: {capture.size[1]} px tall; it needs {SCREEN_H} so it is never enlarged")
-    width = round(capture.size[0] * SCREEN_H / capture.size[1])
-    picture = capture.resize((width, SCREEN_H), Image.LANCZOS).convert("RGBA")
-    edge = Image.new("RGBA", picture.size, (0, 0, 0, 0))
-    ImageDraw.Draw(edge).rounded_rectangle((0, 0, width - 1, SCREEN_H - 1), SCREEN_RADIUS, outline=(255, 255, 255, 60), width=3)
-    picture.alpha_composite(edge)
-    picture.putalpha(smooth_mask(picture.size, SCREEN_RADIUS))
-    return picture
+    if scale > 1:
+        raise SystemExit(f"{name}: scale {scale} would enlarge it; keep it at 1 or below")
+    turned = capture.size[0] > capture.size[1]
+    if turned:  # drawn upright, then turned a quarter so the camera is on the left and the keys on top
+        capture = capture.rotate(-90, expand=True)
+    sw, sh = round(capture.size[0] * scale), round(capture.size[1] * scale)
+    mm = sw / SCREEN_MM
+    side, end, frame, key = round(SIDE_MM * mm), round(END_MM * mm), max(2, round(FRAME_MM * mm)), max(2, round(KEY_MM * mm))
+    bw, bh = sw + 2 * side, sh + 2 * end
+    corner = CORNER_MM * mm
+    k = 4  # drawn at four times the size and scaled down, for clean edges
+    big = Image.new("RGBA", ((bw + 2 * key) * k, bh * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    ox = key * k
+    for top, bottom in KEYS_MM:
+        d.rounded_rectangle((ox + (bw - frame) * k, top * bh * k, ox + (bw + key) * k, bottom * bh * k), key * k, fill=(92, 96, 104, 255))
+    d.rounded_rectangle((ox, 0, ox + bw * k - 1, bh * k - 1), corner * k, fill=(120, 124, 132, 255))
+    d.rounded_rectangle((ox + k, k, ox + bw * k - 1 - k, bh * k - 1 - k), corner * k, outline=(196, 200, 208, 255), width=k)
+    d.rounded_rectangle((ox + frame * k, frame * k, ox + (bw - frame) * k - 1, (bh - frame) * k - 1), (corner - frame) * k, fill=(6, 6, 8, 255))
+    body = big.resize((bw + 2 * key, bh), Image.LANCZOS)
+    screen = capture.resize((sw, sh), Image.LANCZOS).convert("RGBA")
+    screen.putalpha(smooth_mask((sw, sh), max(4, corner - side)))
+    body.alpha_composite(screen, (key + side, end))
+    hole = round(HOLE_MM * mm)
+    hx, hy = key + side + sw // 2 - hole // 2, end + round(HOLE_TOP_MM * mm) - hole // 2
+    lens = Image.new("RGBA", (hole * k, hole * k), (0, 0, 0, 0))
+    ImageDraw.Draw(lens).ellipse((0, 0, hole * k - 1, hole * k - 1), fill=(4, 4, 6, 255), outline=(40, 42, 48, 255), width=k)
+    body.alpha_composite(lens.resize((hole, hole), Image.LANCZOS), (hx, hy))
+    return body.rotate(90, expand=True) if turned else body
 
 
-def screens(slug, canvas):
-    """One or two whole screens on the right, the second a little lower, as a pair of phones in a Sileo banner."""
-    names = CARDS[slug][1]
-    pictures = [screen(n) for n in names]
-    right = W - 64
-    for i, picture in enumerate(reversed(pictures)):
-        x = right - picture.size[0] - i * (picture.size[0] + 36)
-        y = 64 + (0 if i == len(pictures) - 1 else 56) if len(pictures) > 1 else 56
-        shadowed(canvas, picture, (x, y), blur=30, offset=(0, 20), strength=160)
+def phones(slug, canvas):
+    for name, scale, x, y in PHONES[slug]:
+        shadowed(canvas, phone(name, scale), (x, y), blur=28, offset=(0, 22), strength=170)
 
 
 def banner(slug, c1, c2, icon=True):
     canvas = background(rgb(c1), rgb(c2)).convert("RGBA")
-    if CARDS[slug][0] == "bleed":
-        bleed(slug, canvas)
-    elif CARDS[slug][0] == "screens":
-        screens(slug, canvas)
-    else:
-        shadowed(canvas, card(slug), (CARD_X, CARD_Y))
+    phones(slug, canvas)
     if icon:
         picture = Image.open(repo / "assets" / "icons" / f"{slug}.png").convert("RGBA").resize((112, 112), Image.LANCZOS)
         shadowed(canvas, picture, (60, 56), blur=12, offset=(0, 8), strength=110)
@@ -181,13 +162,13 @@ def banner(slug, c1, c2, icon=True):
 if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for slug, (c1, c2) in LOOKS.items():
-        if slug not in CARDS or not (repo / "packages" / slug).is_dir():
+        if slug not in PHONES or not (repo / "packages" / slug).is_dir():
             print(slug, "skipped: no capture yet")
             continue
         target = out / f"{slug}.webp"
         banner(slug, c1, c2).save(target, "WEBP", quality=86, method=6)
         # The page's own picture is the same, without the icon (the page shows the icon and name beside it), and 2:1,
-        # the shape of the frame a package's page shows it in: the bottom 80 px, where the cards run off, is left out.
+        # the shape of the frame a package's page shows it in: the bottom 80 px, where the phones run off, is left out.
         hero = repo / "assets" / "heroes" / f"{slug}.webp"
         banner(slug, c1, c2, icon=False).crop((0, 0, W, W // 2)).save(hero, "WEBP", quality=86, method=6)
         print(slug, target.stat().st_size, hero.stat().st_size)
