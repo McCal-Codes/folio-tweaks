@@ -8,7 +8,7 @@ color on the left (BLEED). Nothing is drawn to
 stand for the tweak: every picture is a crop of a screenshot of Folio, never enlarged, so it stays sharp. The lower left
 stays plain, because that is where Folio writes the banner's title, the package's name, over a shade.
 
-It also writes each package's page picture (assets/heroes/), the same banner without the icon. The captures live in
+It also writes each package's page picture (assets/heroes/), the same banner without the icon, cut to 2:1. The captures live in
 artwork/shots/ (taken on the Fold emulator); CARDS says which part of each one is shown. Re-run after a capture, a crop,
 an icon or a color changes:
 
@@ -186,9 +186,10 @@ if __name__ == "__main__":
             continue
         target = out / f"{slug}.webp"
         banner(slug, c1, c2).save(target, "WEBP", quality=86, method=6)
-        # The page's own picture is the same, without the icon: the page shows the icon and name right under it.
+        # The page's own picture is the same, without the icon (the page shows the icon and name beside it), and 2:1,
+        # the shape of the frame a package's page shows it in: the bottom 80 px, where the cards run off, is left out.
         hero = repo / "assets" / "heroes" / f"{slug}.webp"
-        banner(slug, c1, c2, icon=False).save(hero, "WEBP", quality=86, method=6)
+        banner(slug, c1, c2, icon=False).crop((0, 0, W, W // 2)).save(hero, "WEBP", quality=86, method=6)
         print(slug, target.stat().st_size, hero.stat().st_size)
     missing = sorted(p.name for p in (repo / "packages").iterdir() if p.is_dir() and p.name not in LOOKS)
     if missing:
