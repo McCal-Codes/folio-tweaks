@@ -6,7 +6,7 @@ package does. This script is the source; it writes an SVG under artwork/ and Ima
 which is what the source publishes. Re-run after editing a glyph:
 
     python3 artwork/generate.py            # the icons
-    python3 artwork/generate.py --heroes   # the pictures at the top of each tweak's page
+    (The pictures at the top of each tweak's page are real captures now: artwork/banners.py makes them.)
 
 Requires ImageMagick (`brew install imagemagick librsvg`). The PNGs and WEBPs are checked in, so a build never needs it.
 Folio's own repository takes copies of these through its pin file; nothing there draws them again.
@@ -255,4 +255,7 @@ def main() -> None:
 if __name__ == "__main__":
     import sys
 
-    heroes() if "--heroes" in sys.argv else main()
+    if "--heroes" in sys.argv:
+        # The drawn page pictures were replaced by real captures; drawing them again would put them back.
+        raise SystemExit("Page pictures come from real captures now: run python3 artwork/banners.py")
+    main()
