@@ -9,16 +9,7 @@
     },
     {
       "type": "markdown",
-      "text": "The Now Playing card takes the album art's color, and the sound bars in the island take a lighter version of it, so whatever is playing colors both of the places Folio shows it.\n\nFolio reads the strongest color out of the artwork and mixes it into the card's glass, fading from one track's color to the next rather than snapping. Artwork with no real color in it - a gray cover, a black-and-white photograph - leaves the card and the bars as they are.\n\nLike every tweak it has its own page in Settings › Tweaks, with a switch for the cover screen and a switch for the inner one, so it can be on where it helps and off where it doesn't.\n\nInspired by ColorFlow by David Goldman. Re-created from scratch for Folio; no tweak code is included."
-    },
-    {
-      "type": "featureList",
-      "items": [
-        "Now Playing takes the album art's color",
-        "The island's sound bars follow, a shade lighter",
-        "It fades from one track's color to the next",
-        "Gray artwork is left alone"
-      ]
+      "text": "The Now Playing card takes on **the color of the album art**, and the island's sound bars follow in a lighter shade.\n\n## How it works\n- Folio finds the strongest color in the artwork and mixes it into the card's glass\n- When the track changes, one color fades into the next\n- Gray artwork, such as a black-and-white photo, leaves the card and the bars as they were\n\n## Make it yours\nIn Settings › Tweaks › Afterglow:\n- **Music card**: on or off (from Folio 0.6.8)\n- **Island sound bars**: on or off (from Folio 0.6.8)\n- **Screens**: the cover screen, the inner screen or both\n\n*Inspired by ColorFlow by David Goldman. Re-created from scratch for Folio; no tweak code is included.*"
     },
     {
       "type": "compatibility",
@@ -31,6 +22,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-12",
+          "notes": "A clearer page: what it does, how to use it and its settings. The tweak itself is unchanged."
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-04",

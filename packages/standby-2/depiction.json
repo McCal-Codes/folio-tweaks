@@ -9,17 +9,7 @@
     },
     {
       "type": "markdown",
-      "text": "StandBy is what Folio shows when the phone is charging on its side, half open like a laptop or standing as a tent: a big clock and a few things worth a glance. StandBy 2 is how it looks and what it shows.\n\nPick one of twelve clock looks, Thin, Bold, Analog, Numerals, Flip, World, Solar, Words, Stack, Neon, Nixie or Minimal, and a color for it. Beside the clock sit Now Playing, as a card or a compact row, Up Next from your calendar, and your timers. When a notification arrives a soft glow takes the app's color, with a dot for each app waiting.\n\nAt night it can dim on a schedule or by the light in the room and turn the clock red, amber or blue so it does not wake you. As an alarm gets close, Sunrise before alarm warms the screen slowly instead of all at once. Night Brightness can go all the way to black, which on an OLED screen draws no power.\n\nIt stays calm: the colons, Neon glow and Nixie tubes hold still unless you switch Keep the clock steady off, and nothing in it flashes. Reduce Motion is always respected.\n\nTurn it on or off for the cover screen and the inner one separately, from its page in Settings › Tweaks. Inspired by StandBy by Apple. Re-created from scratch for Folio; no code from it is included."
-    },
-    {
-      "type": "featureList",
-      "items": [
-        "Twelve clock looks and six clock colors",
-        "Now Playing as a card or a compact row",
-        "Up Next, timers and notification glow and dots",
-        "Night mode by schedule or room light, with Sunrise before alarm",
-        "Keep the clock steady, on by default"
-      ]
+      "text": "StandBy is what Folio shows while the phone charges on its side, half open like a laptop or standing like a tent: **a big clock and a few things worth a glance**. StandBy 2 is how it looks and what it shows.\n\n## The clock\nTwelve looks: Thin, Bold, Analog, Numerals, Flip, World, Solar, Words, Stack, Neon, Nixie and Minimal. Each comes in white, amber, blue, coral, mint or purple.\n\n## Beside the clock\n- **Now Playing**, as a card or a compact row\n- **Up Next** from your calendar\n- **Timers** you have running\n- **Glow and dots**: a soft glow in the app's color when a notification arrives, and a dot for each app waiting\n\n## At night\n- **Night mode** dims the screen on a schedule or by the light in the room, and turns the clock red, amber or blue\n- **Sunrise before alarm** warms the screen slowly as an alarm gets close\n- **Night brightness** goes all the way to black, which draws no power on an OLED screen\n\n## Good to know\n- It waits for a video playing beside Home to stop before it comes on, and opens already dim in a dark room. Both need Folio 0.7.0 beta 9.\n- Nothing in it flashes. The colons, the Neon glow and the Nixie tubes hold still unless you turn off **Keep the clock steady**.\n- Reduce Motion is always respected.\n- Choose the cover screen, the inner screen or both in Settings › Tweaks › StandBy 2.\n\n*Inspired by StandBy by Apple. Re-created from scratch for Folio; no code from it is included.*"
     },
     {
       "type": "compatibility",
@@ -32,6 +22,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-10",
+          "notes": "StandBy no longer comes on by itself while a video plays beside Home; it waits for the video to stop, and music still lets it come on. With night mode on room light, it opens already dim in a dark room instead of dimming after. Both need Folio 0.7.0 beta 9 or later."
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-04",

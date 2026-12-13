@@ -15,17 +15,7 @@
     },
     {
       "type": "markdown",
-      "text": "Slide a finger along the dock and the icon under it grows, with its neighbors rising behind it and settling again as you move, so the dock swells around wherever you are.\n\nThe icon under your finger reaches about a third again its size, and the ones beside it rise a little, less the further away they are. Icons grow toward the screen rather than toward the edge they sit on, so none of them is ever clipped, and a small tick marks the moment you cross from one to the next. The dock along the bottom and the side dock the inner screen uses both do it.\n\nNothing about opening an app changes: a finger passing over the dock opens nothing, and lifting it on an icon opens that app as before.\n\nLike every tweak it has its own page in Settings › Tweaks, with a switch for the cover screen and a switch for the inner one, so it can be on where it helps and off where it doesn't.\n\nInspired by Harbor by Evan Swick. Re-created from scratch for Folio; no tweak code is included."
-    },
-    {
-      "type": "featureList",
-      "items": [
-        "Icons grow about a third under your finger",
-        "Neighbors follow, and settle when you lift off",
-        "They grow toward the screen, never off the edge",
-        "A tick as you cross from one icon to the next",
-        "The bottom dock and the side dock"
-      ]
+      "text": "Slide a finger along the dock and the icon under it **grows**, with its neighbors rising beside it and settling again as you move on.\n\n## How it feels\n- The icon under your finger grows by about a third, and the ones beside it rise less the further away they are\n- Icons grow toward the screen, so none of them is cut off at the edge\n- A small tick marks each icon you cross\n- It works on the dock along the bottom and on the side dock of the inner screen\n\nSliding over the dock opens nothing. Lift your finger on an icon to open that app, as before.\n\n## Make it yours\nIn Settings › Tweaks › Harborline:\n- **Amount**: Subtle, Standard or Strong (from Folio 0.6.8)\n- **Tick as you slide**: on or off (from Folio 0.6.8)\n- **Screens**: the cover screen, the inner screen or both\n\n*Inspired by Harbor by Evan Swick. Re-created from scratch for Folio; no tweak code is included.*"
     },
     {
       "type": "compatibility",
@@ -37,6 +27,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.0.3",
+          "date": "2026-12-12",
+          "notes": "A clearer page: what it does, how to use it and its settings. The tweak itself is unchanged."
+        },
         {
           "version": "1.0.2",
           "date": "2026-12-04",

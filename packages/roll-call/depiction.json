@@ -9,16 +9,7 @@
     },
     {
       "type": "markdown",
-      "text": "Notification Center puts a row of app icons above the list, one for every app with something waiting, and a red count on any app with more than one.\n\nTap an icon and the list narrows to that app; tap it again and everything comes back. The chosen icon lifts and the rest fade, so it is clear what you are looking at. The row only appears when two or more apps have notifications - with one there is nothing to choose between.\n\nLike every tweak it has its own page in Settings › Tweaks, with a switch for the cover screen and a switch for the inner one, so it can be on where it helps and off where it doesn't.\n\nInspired by Axon by Nepeta. Re-created from scratch for Folio; no tweak code is included."
-    },
-    {
-      "type": "featureList",
-      "items": [
-        "One icon for each app with notifications",
-        "Tap to see only that app, tap again for all",
-        "A count on an app with more than one",
-        "Hidden when only one app has anything"
-      ]
+      "text": "A row of app icons sits above your notifications, **one for each app with something waiting**. Tap one to see only that app.\n\n## How to use it\n1. Open Notification Center.\n2. Tap an app's icon. The list shows only that app, its icon lifts and the rest fade.\n3. Tap it again to bring everything back.\n\n## Good to know\n- A red count shows on any app with more than one notification.\n- The row appears only when two or more apps have notifications.\n- It needs notification access.\n- Choose the cover screen, the inner screen or both in Settings › Tweaks › Roll Call.\n\n*Inspired by Axon by Nepeta. Re-created from scratch for Folio; no tweak code is included.*"
     },
     {
       "type": "compatibility",
@@ -31,6 +22,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-12",
+          "notes": "A clearer page: what it does, how to use it and its settings. The tweak itself is unchanged."
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-04",

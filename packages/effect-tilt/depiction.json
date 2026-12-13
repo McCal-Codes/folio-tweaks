@@ -4,17 +4,19 @@
   "tint": "#5E5CE6",
   "blocks": [
     {
-      "type": "markdown",
-      "text": "Swipe between Home pages and each one leans a little as it passes, turning through its middle and stepping back slightly. It's the calmest of the page effects: labels stay easy to read all the way through a swipe.\n\nInstall it, then choose it in Settings › Gestures › Page Effects. Pages slide flat while you move an app or resize a widget, and Reduce Motion turns every page effect off. Removing the package puts back the built-in effect you had.\n\nInspired by Barrel by Aaron Ash. Re-created from scratch for Folio; no tweak code is included."
+      "type": "hero",
+      "image": "assets/heroes/effect-tilt.webp"
     },
     {
-      "type": "featureList",
-      "items": [
-        "Pages turn 18° at a full page out",
-        "Pages step back to 92% of their size",
-        "Turns through the middle of the page",
-        "Off with Reduce Motion"
+      "type": "screenshots",
+      "images": [
+        "assets/screenshots/effect-tilt-1.webp",
+        "assets/screenshots/effect-tilt-2.webp"
       ]
+    },
+    {
+      "type": "markdown",
+      "text": "Home pages **lean a little** as they pass, turning through their middle and stepping back slightly. It is the calmest of the page effects, and labels stay easy to read through the whole swipe.\n\n## How to use it\n1. Get Flipbook first. Tilt adds an effect to it.\n2. Get Tilt.\n3. Open Settings › Tweaks › Flipbook and choose Tilt under From Packages.\n\n## Good to know\n- A page turns at most 18° and shrinks to 92% of its size.\n- Pages slide flat while you move an app or resize a widget.\n- Reduce Motion turns every page effect off.\n- Removing the package brings back the built-in effect you had.\n\n*Inspired by Barrel by Aaron Ash. Re-created from scratch for Folio; no tweak code is included.*"
     },
     {
       "type": "compatibility",
@@ -26,6 +28,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.0.1",
+          "date": "2026-12-12",
+          "notes": "A clearer page with pictures: what it does, how to use it and its settings. The tweak itself is unchanged."
+        },
         {
           "version": "1.0.0",
           "date": "2026-09-29",

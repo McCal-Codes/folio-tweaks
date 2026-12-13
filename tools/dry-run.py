@@ -66,6 +66,9 @@ def main() -> int:
         value["name"] = "Dry run, " + value["name"]
         for item in value.get("featured", []):
             item["package"] = stand_in(item["package"])
+        for item in value.get("banners", {}).get("items", []):
+            if "package" in item:
+                item["package"] = stand_in(item["package"])
 
     rewrite(copy / "source.json", source)
     built = subprocess.run([sys.executable, str(copy / "tools" / "build.py"), "--no-sign"],
