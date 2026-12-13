@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "text": "Home pages **lean a little** as they pass, turning through their middle and stepping back slightly. It is the calmest of the page effects, and labels stay easy to read through the whole swipe.\n\n## How to use it\n1. Install Tilt.\n2. Open Settings › Tweaks › Flipbook.\n3. Choose Tilt under From Packages.\n\n## Good to know\n- A page turns at most 18° and shrinks to 92% of its size.\n- Pages slide flat while you move an app or resize a widget.\n- Reduce Motion turns every page effect off.\n- Removing the package brings back the built-in effect you had.\n\n*Inspired by Barrel by Aaron Ash. Re-created from scratch for Folio; no tweak code is included.*"
+      "text": "Home pages **lean a little** as they pass, turning through their middle and stepping back slightly. It is the calmest of the page effects, and labels stay easy to read through the whole swipe.\n\n## How to use it\n1. Get Flipbook first. Tilt adds an effect to it.\n2. Get Tilt.\n3. Open Settings › Tweaks › Flipbook and choose Tilt under From Packages.\n\n## Good to know\n- A page turns at most 18° and shrinks to 92% of its size.\n- Pages slide flat while you move an app or resize a widget.\n- Reduce Motion turns every page effect off.\n- Removing the package brings back the built-in effect you had.\n\n*Inspired by Barrel by Aaron Ash. Re-created from scratch for Folio; no tweak code is included.*"
     },
     {
       "type": "compatibility",
