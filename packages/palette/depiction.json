@@ -9,16 +9,7 @@
     },
     {
       "type": "markdown",
-      "text": "Each notification card takes a little of its app's own color, so a screen of notifications reads as a list of apps before you have read a word of it.\n\nThe color comes from the app's icon. Folio looks for the strongest color in it - the one that most of the icon actually is, not the brightest pixel in it - and mixes about a third of that into the card's glass: enough to tell two apps apart, not enough to argue with the text. An icon that is gray, black or white has no color to give, so those cards stay exactly as they were. Every icon's color is worked out once, away from the screen, and remembered.\n\nLike every tweak it has its own page in Settings › Tweaks, with a switch for the cover screen and a switch for the inner one, so it can be on where it helps and off where it doesn't.\n\nInspired by Velvet by NoisyFlake and HiMyNameisUbik. Re-created from scratch for Folio; no tweak code is included."
-    },
-    {
-      "type": "featureList",
-      "items": [
-        "Cards tinted by their own app's icon",
-        "A third of the color, so the text still reads",
-        "Gray and black-and-white icons are left alone",
-        "Each color is read once and remembered"
-      ]
+      "text": "Each notification card takes a little of **its own app's color**, so you can tell which app it is from before you read a word.\n\n## How it picks a color\n- Folio finds the main color of the app's icon, not just its brightest spot\n- About a third of it goes into the card's glass, enough to tell two apps apart and still read the text\n- Gray, black and white icons have no color to give, so their cards stay as they were\n\n## Make it yours\nFrom Folio 0.7.0, the color can reach two more places. Each has its own switch in Settings › Tweaks › Palette:\n- **App shortcut menu**: the menu you get by holding an app icon\n- **Island notification tint**: the island, when a notification arrives\n\nYou can also choose the cover screen, the inner screen or both.\n\n*Inspired by Velvet by NoisyFlake and HiMyNameisUbik. Re-created from scratch for Folio; no tweak code is included.*"
     },
     {
       "type": "compatibility",
@@ -31,6 +22,11 @@
     {
       "type": "changelog",
       "entries": [
+        {
+          "version": "1.0.2",
+          "date": "2026-12-12",
+          "notes": "A clearer page: what it does, how to use it and its settings. The tweak itself is unchanged."
+        },
         {
           "version": "1.0.1",
           "date": "2026-12-04",

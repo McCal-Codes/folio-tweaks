@@ -3,7 +3,7 @@
   "format": 1,
   "id": "com.mccal.folio.flipbook",
   "name": "Flipbook",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "Folio",
     "url": "https://github.com/McCal-Codes/folio"
@@ -23,7 +23,7 @@
   "icon": "assets/icons/flipbook.png",
   "depiction": "depiction.json",
   "license": "MIT",
-  "description": "Choose how Home pages turn as you swipe, with effects that respect Reduce Motion and editing gestures.",
+  "description": "Home pages turn in 3D as you swipe. Pick from four effects, or add more from the Market.",
   "requires": {
     "features": [
       "tweaks.pageEffects"
