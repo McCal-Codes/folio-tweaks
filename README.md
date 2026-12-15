@@ -61,6 +61,7 @@ python3 tools/folio-pkg.py validate packages/duet --strict
 If this source lists your app (Fold Live, for example), you can send its updates yourself:
 
 1. Publish the release on your own GitHub repository, with exactly one APK, signed with the same key as before.
+   Keep its version name plain, like `1.3.0` or `1.3.0+folio`: Folio compares it with the listing to offer updates.
 2. Fork this repository and run `python3 tools/app-release.py packages/<your app> <release tag>`. It reads the APK and
    writes its link, checksum, signer and versionCode to `app.json`, and the version to `manifest.json`. It needs Java and
    Android's build-tools.

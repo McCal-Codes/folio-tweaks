@@ -31,6 +31,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_BYTES = 100 * 1024 * 1024  # what Folio allows an app's APK (format-v1.md, Size)
+VERSION_NAME = re.compile(r"v?\d+(\.\d+){0,3}([-+][0-9A-Za-z.+-]+)?\Z")
 RELEASE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/releases/download/([^/]+)/([^/]+\.apk)\Z")
 
 
@@ -70,13 +71,17 @@ def identity(apk: pathlib.Path, tools: pathlib.Path) -> dict:
     apksigner = tools / "lib" / "apksigner.jar"
     if not aapt2 or not apksigner.is_file():
         fail(f"no aapt2 and apksigner in {tools}")
-    package = re.search(r"^package: name='([^']+)' versionCode='(\d+)'", run(str(aapt2), "dump", "badging", str(apk)), re.M)
+    badging = run(str(aapt2), "dump", "badging", str(apk))
+    package = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']*)'", badging, re.M)
     if not package:
         fail("the APK doesn't name its package")
     java = str(pathlib.Path(os.environ["JAVA_HOME"], "bin", "java")) if os.environ.get("JAVA_HOME") else "java"
     signers = re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", run(java, "-jar", str(apksigner), "verify", "--print-certs", str(apk)))
     if not signers:
         fail("the APK isn't signed")
+    if not VERSION_NAME.match(package[3]):
+        print(f"note: the APK calls itself \"{package[3]}\". Folio before 0.7.0 beta 10 can't read that as a version, so it "
+              "won't offer updates to people who have it. Use a plain 1.3.0, or 1.3.0+name to keep a label.")
     return {"id": package[1], "signerSha256": sorted(set(signers)), "versionCode": int(package[2])}
 
 
