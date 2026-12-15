@@ -3,7 +3,7 @@
   "format": 1,
   "id": "com.mccal.folio.standby-2",
   "name": "StandBy 2",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": {
     "name": "Folio",
     "url": "https://github.com/McCal-Codes/folio"
@@ -24,9 +24,11 @@
   "depiction": "depiction.json",
   "license": "MIT",
   "description": "Twelve clock looks, Now Playing, Up Next, notification colors and a night mode for StandBy.",
+  "depends": ["com.mccal.folio (>= 0.7.0~beta.9)"],
   "requires": {
     "features": [
-      "tweaks.standby2"
+      "tweaks.standby2",
+      "tweaks.standby2.quietStart"
     ]
   }
 }
