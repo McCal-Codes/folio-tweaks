@@ -148,7 +148,8 @@ def is_app(manifest: dict) -> bool:
 
 def app_download(folder: pathlib.Path) -> dict | None:
     """
-    Where an app's APK is, from app.json beside its manifest: {"url", "sha256", "size"}.
+    Where an app's APK is, from app.json beside its manifest: {"url", "sha256", "size"}, and who signed it:
+    {"signerSha256": [certificate digests], "versionCode"}. Folio installs an app itself only when the signer is named.
 
     Written by whatever makes the release, not by hand, because the checksum is the whole point and a typed one is
     a typo waiting. Without it the listing still works - Folio sends people to the stores in its `via` list - it
@@ -163,7 +164,15 @@ def app_download(folder: pathlib.Path) -> dict | None:
         fail(f"{path.relative_to(ROOT)} is missing {', '.join(missing)}")
     if not str(app["url"]).startswith("https://"):
         fail(f"{path.relative_to(ROOT)}: an app's url must be an https:// link")
-    return {"url": app["url"], "sha256": app["sha256"].lower(), "size": int(app["size"])}
+    download = {"url": app["url"], "sha256": app["sha256"].lower(), "size": int(app["size"])}
+    signers = [str(s).lower() for s in app.get("signerSha256", [])]
+    if any(len(s) != 64 or set(s) - set("0123456789abcdef") for s in signers):
+        fail(f"{path.relative_to(ROOT)}: signerSha256 is a list of certificate SHA-256 digests, 64 hex digits each")
+    if signers:
+        download["signerSha256"] = signers
+    if "versionCode" in app:
+        download["versionCode"] = int(app["versionCode"])
+    return download
 
 
 def author_signature(key: pathlib.Path, package_id: str, version: str, sha256: str) -> dict:
