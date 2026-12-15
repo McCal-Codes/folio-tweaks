@@ -18,8 +18,9 @@ open <https://mccal-codes.github.io/folio-tweaks/> and tap Open in Folio.
 | **Tilt** | Barrel by Aaron Ash | A page effect for Flipbook: Home pages lean a little as they pass, turning through their middle. |
 
 The source also lists **[Fold Live](https://github.com/3n1r0pia/fold-live)** by 3n1r0pia, an app of its own (MIT): a
-glass fold animation that opens to a picture of Folio's Home. Folio links to it rather than packing it, so Get sends
-you to Obtainium for it, and it needs Folio 0.7.0 beta 9 or later, the first that shares its Home picture with it.
+glass fold animation that opens to a picture of Folio's Home. Get installs the APK from its GitHub release, checked
+against the checksum and signer in [`app.json`](packages/fold-live/app.json), or sends you to Obtainium. It needs Folio
+0.7.0 beta 9 or later, the first that shares its Home picture with it.
 
 Each one is re-created from scratch for Folio, with no tweak code in it, and a package only switches on something
 Folio can already do. Every tweak is also in Folio's own Settings, so nothing here is locked behind the source. The

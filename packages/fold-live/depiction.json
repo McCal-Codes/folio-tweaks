@@ -9,16 +9,7 @@
     },
     {
       "type": "markdown",
-      "text": "Fold Live plays a glass animation on both screens while you open and close your Fold. It is an app of its own, made by 3n1r0pia to work with Folio: the screen it opens to is a picture of Folio's own Home, on the same wallpaper, with the same rounded corners, so it is never black. Get opens Obtainium, which installs it and keeps it updated. Without Obtainium, use the download link below."
-    },
-    {
-      "type": "link",
-      "title": "Download Fold Live from GitHub",
-      "url": "https://github.com/3n1r0pia/fold-live/releases/latest"
-    },
-    {
-      "type": "markdown",
-      "text": "Choose Clear, Blur or Liquid glass on its Home tab, and fine-tune the material, the blur and the Liquid Glass edge on its Effect tab. Motion glass changes the perspective as you tilt the phone during the fold.\n\nFolio shares its Home picture only with the real Fold Live, checked by the key it is signed with, and only while you have picked Fold Live to animate the fold in Folio's settings. While Fold Live's animation is on, Folio pauses its own fold effect, Duet, so the two never play at once.\n\nFold Live updates on its own, apart from Folio. Once a day it can check GitHub for a newer release and offer it; turn that off in Fold Live under More, App updates.\n\nFold Live is built on Duo Fold Live by joeconsorti and contributors (MIT). It is made for the Galaxy Z Fold 8 and is not guaranteed on other foldables."
+      "text": "Fold Live plays a glass animation on both screens while you open and close your Fold. It is an app of its own, made by 3n1r0pia to work with Folio: the screen it opens to is a picture of Folio's own Home, on the same wallpaper, with the same rounded corners, so it is never black.\n\nGet can install it straight from its GitHub release: choose Install with Folio. Folio checks that the download is the listed file, signed by its maker, and then Android asks you. Obtainium works too.\n\nChoose Clear, Blur or Liquid glass on its Home tab, and fine-tune the material, the blur and the Liquid Glass edge on its Effect tab. Motion glass changes the perspective as you tilt the phone during the fold.\n\nFolio shares its Home picture only with the real Fold Live, checked by the key it is signed with, and only while you have picked Fold Live to animate the fold in Folio's settings. While Fold Live's animation is on, Folio pauses its own fold effect, Duet, so the two never play at once.\n\nFold Live updates on its own, apart from Folio. Once a day it can check GitHub for a newer release and offer it; turn that off in Fold Live under More, App updates.\n\nFold Live is built on Duo Fold Live by joeconsorti and contributors (MIT). It is made for the Galaxy Z Fold 8 and is not guaranteed on other foldables."
     },
     {
       "type": "featureList",
