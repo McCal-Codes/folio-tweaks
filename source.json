@@ -5,6 +5,10 @@
   "issuesUrl": "https://github.com/McCal-Codes/folio-tweaks/issues",
   "featured": [
     {
+      "package": "org.foldlive",
+      "label": "A glass fold animation"
+    },
+    {
       "package": "com.mccal.folio.cabinet",
       "label": "Swipe up on an icon"
     }
@@ -16,14 +20,14 @@
     },
     "items": [
       {
-        "image": "assets/banners/cabinet.webp",
-        "title": "Cabinet",
-        "package": "com.mccal.folio.cabinet"
-      },
-      {
         "image": "assets/banners/fold-live.webp",
         "title": "Fold Live",
         "package": "org.foldlive"
+      },
+      {
+        "image": "assets/banners/cabinet.webp",
+        "title": "Cabinet",
+        "package": "com.mccal.folio.cabinet"
       },
       {
         "image": "assets/banners/standby-2.webp",

@@ -41,6 +41,7 @@ tools/build.py      packs the packages, builds the index and signs it
 tools/folio-pkg.py  the validator, copied from Folio
 tools/check-release.py  checks versions, minFolio, the revocation list and every link before a merge
 tools/dry-run.py    builds a stand-in copy to try on Folio Dev before publishing
+tools/app-release.py  fills in a listed app's app.json from its maker's GitHub release, and checks it
 schema/             the format's JSON Schemas, copied from Folio's docs/sdk/schema
 docs/               what a package can change, other package managers, and the update proof
 proof/              prepared package versions that are not published; nothing here reaches a phone
@@ -54,6 +55,23 @@ python3 tools/folio-pkg.py validate packages/duet --strict
 ```
 
 `tools/folio-pkg.py` and `schema/` belong to Folio: change them there and copy them over, never here.
+
+## Updating your own listed app
+
+If this source lists your app (Fold Live, for example), you can send its updates yourself:
+
+1. Publish the release on your own GitHub repository, with exactly one APK, signed with the same key as before.
+2. Fork this repository and run `python3 tools/app-release.py packages/<your app> <release tag>`. It reads the APK and
+   writes its link, checksum, signer and versionCode to `app.json`, and the version to `manifest.json`. It needs Java and
+   Android's build-tools.
+3. Add a `changelog` entry for the version to your `depiction.json`, and change the page if you want to.
+4. Open a pull request that changes only your package. Its check downloads the APK and compares it with the listing.
+
+Merging publishes it to everyone with this source, so a maintainer reads and merges it. Folio then offers the update in
+the Market. A new signing key needs a Folio release too, so write to us before you change it.
+
+Your page is blocks of text and pictures ([format](https://github.com/McCal-Codes/folio/blob/main/docs/sdk/format-v1.md#depictionjson)).
+From Folio 0.7.0 beta 9 the text takes headings, numbered and nested lists, quotes, tables and links.
 
 ## Releasing a change
 

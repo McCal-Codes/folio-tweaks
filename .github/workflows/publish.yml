@@ -28,6 +28,11 @@ jobs:
       - name: Build without signing, and check what it built
         run: python3 tools/build.py --no-sign
 
+      # An app's maker opens a pull request for each new release. This downloads the APK the listing names and refuses
+      # the pull request when the checksum, signer, version or repository isn't what the APK says.
+      - name: Check each listed app against its APK
+        run: python3 tools/app-release.py --check
+
   publish:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
