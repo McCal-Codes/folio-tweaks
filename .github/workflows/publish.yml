@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# Each pull request has a queue of its own, where a new push replaces the check still running. Publishing has another, and
+# a publish that has started always finishes: the next one waits for it.
 concurrency:
-  group: folio-source
-  cancel-in-progress: true
+  group: folio-source-${{ github.event.pull_request.number || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
