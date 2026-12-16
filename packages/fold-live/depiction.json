@@ -30,6 +30,16 @@
       "fallback": "Fold Live needs Shizuku running, and asks for display over other apps and an accessibility service during setup. Without Folio 0.7.0 beta 9 or later it can't read Folio's Home picture."
     },
     {
+      "type": "changelog",
+      "entries": [
+        {
+          "version": "1.2.2",
+          "date": "2026-12-15",
+          "notes": "Shows what is new once after each update and adds a Support page. Leftover technical files on the phone are cleaned up when the phone is at rest, never during a fold. The version name is now plain, so Folio can read it."
+        }
+      ]
+    },
+    {
       "type": "link",
       "title": "Fold Live on GitHub",
       "url": "https://github.com/3n1r0pia/fold-live"

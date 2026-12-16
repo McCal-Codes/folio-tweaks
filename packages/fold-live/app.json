@@ -1,7 +1,9 @@
 {
-  "url": "https://github.com/3n1r0pia/fold-live/releases/download/v1.2.1/Fold-Live-1.2.1-folio.apk",
-  "sha256": "3fa91b227a4779873a1f937ef5ad4b570a167254007eceda517940c18c61a8a6",
-  "size": 21611332,
-  "signerSha256": ["77bf4f5e1c2f6725dc982df9d5a90914844f3466367e72066d9785f2866b06f8"],
-  "versionCode": 1373
+  "url": "https://github.com/3n1r0pia/fold-live/releases/download/v1.2.2/Fold-Live-1.2.2-folio.apk",
+  "sha256": "430b86ab5b32b74322b8ac4e269ffbae2514902dcd7aef1d00da5f236410b2f0",
+  "size": 21627708,
+  "signerSha256": [
+    "77bf4f5e1c2f6725dc982df9d5a90914844f3466367e72066d9785f2866b06f8"
+  ],
+  "versionCode": 1374
 }
