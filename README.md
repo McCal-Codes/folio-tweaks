@@ -42,6 +42,7 @@ tools/folio-pkg.py  the validator, copied from Folio
 tools/check-release.py  checks versions, minFolio, the revocation list and every link before a merge
 tools/dry-run.py    builds a stand-in copy to try on Folio Dev before publishing
 tools/app-release.py  fills in a listed app's app.json from its maker's GitHub release, and checks it
+tools/app-updates.sh  opens a pull request for each listed app with a newer release; run by a scheduled job
 schema/             the format's JSON Schemas, copied from Folio's docs/sdk/schema
 docs/               what a package can change, other package managers, and the update proof
 proof/              prepared package versions that are not published; nothing here reaches a phone
@@ -58,7 +59,19 @@ python3 tools/folio-pkg.py validate packages/duet --strict
 
 ## Updating your own listed app
 
-If this source lists your app (Fold Live, for example), you can send its updates yourself:
+If this source lists your app (Fold Live, for example), publish a release on your own GitHub repository and you are done.
+Every six hours [a job](.github/workflows/app-updates.yml) looks for new releases. When yours is newer than the listing,
+it reads the APK, checks it and opens the pull request here for you. A maintainer reads and merges it.
+
+For that, the release needs:
+
+- a plain version tag, like `v1.3.0`, and not marked as a pre-release or a draft
+- exactly one APK, signed with the same key as before
+
+Folio's changelog takes the start of your release notes, up to 400 characters. To choose the words yourself, put them
+under a `## Folio` heading in the notes.
+
+You can also send an update by hand, for example to change your page with it:
 
 1. Publish the release on your own GitHub repository, with exactly one APK, signed with the same key as before.
    Keep its version name plain, like `1.3.0` or `1.3.0+folio`: Folio compares it with the listing to offer updates.

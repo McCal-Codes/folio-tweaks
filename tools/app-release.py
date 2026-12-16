@@ -2,6 +2,8 @@
 """Fills in, or checks, an app's `app.json` from the APK its maker published on GitHub.
 
     python3 tools/app-release.py packages/fold-live v1.3.0     reads that release, writes app.json and the version
+    python3 tools/app-release.py packages/fold-live --latest   the same for its newest release, when that is newer than
+                                                               the listing, with a changelog entry from its notes
     python3 tools/app-release.py packages/fold-live --check    downloads the listed APK and compares app.json with it
     python3 tools/app-release.py --check                       the same, for every app in packages/
 
@@ -11,6 +13,9 @@ are typed by hand: this reads them from the APK itself.
 
 A new release must be signed by a certificate `app.json` already lists. With another certificate Android can't update
 the app in place, and Folio's approved list has to change too, so that is a conversation and not a version bump.
+
+`--latest` is what .github/workflows/app-updates.yml runs, so a maker only has to publish a release. A pre-release or a
+draft is left alone. Under a "## Folio" heading in the release notes, a maker can write what Folio's changelog should say.
 
 It needs Java and Android's build-tools (`aapt2` and `apksigner`), found through ANDROID_HOME or --build-tools.
 """
@@ -31,6 +36,8 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_BYTES = 100 * 1024 * 1024  # what Folio allows an app's APK (format-v1.md, Size)
+MAX_NOTES = 400  # the longest changelog entry Folio reads (depiction.schema.json)
+PLAIN = re.compile(r"v?(\d+(?:\.\d+){0,3})\Z")  # a release tag that is a version and nothing else
 VERSION_NAME = re.compile(r"v?\d+(\.\d+){0,3}([-+][0-9A-Za-z.+-]+)?\Z")
 RELEASE = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)/releases/download/([^/]+)/([^/]+\.apk)\Z")
 
@@ -40,7 +47,10 @@ def fail(message: str) -> None:
 
 
 def fetch(url: str, limit: int) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "folio-tweaks"})
+    headers = {"User-Agent": "folio-tweaks"}
+    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"  # for the API's rate limit; never sent elsewhere
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=120) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
@@ -139,10 +149,78 @@ def check(folder: pathlib.Path, tools: pathlib.Path) -> bool:
     return not wrong
 
 
-def update(folder: pathlib.Path, tag: str, tools: pathlib.Path) -> None:
+def release_of(repo: str, which: str) -> dict:
+    """A release as GitHub describes it: `which` is "latest", or "tags/<tag>"."""
+    return json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/{which}", 5_000_000))
+
+
+def number(version: str) -> tuple[int, ...]:
+    """1.2 and 1.2.0 are the same version."""
+    parts = [int(n) for n in version.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def changelog_notes(body: str | None) -> str:
+    """What a release's notes say, short enough for Folio's changelog: its "## Folio" section when it has one, or else the
+    start of the notes, cut between lines. Code, HTML, pictures and GitHub's own "Full Changelog" line are left out."""
+    body = re.sub(r"```.*?(```|\Z)", "", (body or "").replace("\r\n", "\n"), flags=re.S)
+    body = re.sub(r"<!--.*?(-->|\Z)|<[^>\n]+>|!\[[^\]]*\]\([^)]*\)", "", body, flags=re.S)
+    own = re.search(r"^##[ \t]+Folio[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", body, re.M | re.S | re.I)
+    if own:
+        body = own[1]
+    lines = [line.rstrip() for line in body.split("\n")]
+    lines = [line for line in lines if not re.match(r"#{1,6}\s|\**Full Changelog", line.strip())]
+    lines = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip().split("\n")  # one empty line between paragraphs at most
+    kept: list[str] = []
+    for line in lines:
+        if len("\n".join([*kept, line])) > MAX_NOTES:
+            break
+        kept.append(line)
+    if any(kept):
+        return "\n".join(kept).strip()
+    if not any(lines):
+        return "See the release on GitHub for what changed."
+    cut = lines[0][:MAX_NOTES - 1]  # one long paragraph: as many whole sentences as fit, or whole words
+    end = max(cut.rfind(mark) for mark in (". ", "! ", "? "))
+    return cut[:end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + "…"
+
+
+def with_changelog(depiction: dict, version: str, date: str, notes: str) -> dict:
+    """The page with an entry for [version] on top of its changelog. A new changelog goes above the links."""
+    blocks = depiction["blocks"]
+    block = next((b for b in blocks if b.get("type") == "changelog"), None)
+    if block is None:
+        block = {"type": "changelog", "entries": []}
+        blocks.insert(next((i for i, b in enumerate(blocks) if b.get("type") in ("link", "donation")), len(blocks)), block)
+    if all(entry["version"] != version for entry in block["entries"]):
+        block["entries"].insert(0, {"version": version, "date": date, "notes": notes})
+    return depiction
+
+
+def latest(folder: pathlib.Path, tools: pathlib.Path | None) -> None:
+    """Moves [folder] to its maker's newest release, or leaves it alone when the listing already has it."""
+    manifest = load(folder / "manifest.json")
+    release = release_of(repository(manifest), "latest")
+    tag = release["tag_name"]
+    offered, listed = PLAIN.match(tag), PLAIN.match(manifest["version"])
+    if not offered:
+        fail(f"{folder.name}: the newest release is tagged {tag}, which isn't a plain version such as v1.3.0")
+    if not listed:
+        fail(f"{folder.name}: the listing's version, {manifest['version']}, isn't a plain one, so update it by hand")
+    if number(offered[1]) <= number(listed[1]):
+        print(f"{folder.name}: {manifest['version']} is the newest")
+        return
+    update(folder, tag, tools or build_tools(None), release)
+    page = folder / manifest.get("depiction", "depiction.json")
+    save(page, with_changelog(load(page), offered[1], release["published_at"][:10], changelog_notes(release.get("body"))))
+
+
+def update(folder: pathlib.Path, tag: str, tools: pathlib.Path, release: dict | None = None) -> None:
     manifest, path = load(folder / "manifest.json"), folder / "app.json"
     repo = repository(manifest)
-    release = json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/tags/{urllib.parse.quote(tag, safe='')}", 5_000_000))
+    release = release or release_of(repo, f"tags/{urllib.parse.quote(tag, safe='')}")
     apks = [a["browser_download_url"] for a in release["assets"] if a["name"].endswith(".apk")]
     if len(apks) != 1:
         fail(f"release {tag} of {repo} has {len(apks)} APKs; it needs exactly one")
@@ -154,15 +232,15 @@ def update(folder: pathlib.Path, tag: str, tools: pathlib.Path) -> None:
         fail(f"{tag} is signed by {found['signerSha256']}, not by a certificate app.json lists")
     if before and found["versionCode"] < before.get("versionCode", 0):
         fail(f"{tag} has versionCode {found['versionCode']}, lower than the listed {before['versionCode']}")
-    number = re.match(r"v?(\d+(?:\.\d+){0,3})\Z", tag)
-    if number:
-        manifest["version"] = number[1]
+    plain = PLAIN.match(tag)
+    if plain:
+        manifest["version"] = plain[1]
         save(folder / "manifest.json", manifest)
     else:
         print(f"{tag} isn't a plain version, so set `version` in manifest.json yourself")
     del found["id"]
     save(path, found)
-    print(f"{folder.name}: now {tag}. Add a changelog entry to depiction.json, then open a pull request.")
+    print(f"{folder.name}: now {tag}. Check its changelog entry in depiction.json, then open a pull request.")
 
 
 def main() -> None:
@@ -170,16 +248,19 @@ def main() -> None:
     parser.add_argument("package", nargs="?", type=pathlib.Path)
     parser.add_argument("tag", nargs="?")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--latest", action="store_true")
     parser.add_argument("--build-tools")
     args = parser.parse_args()
-    if args.check and not args.tag:
+    if args.latest and args.package and not args.tag and not args.check:
+        latest(args.package, pathlib.Path(args.build_tools) if args.build_tools else None)
+    elif args.check and not args.tag and not args.latest:
         folders = [args.package] if args.package else sorted(p.parent for p in (ROOT / "packages").glob("*/app.json"))
         if folders and not all([check(folder, build_tools(args.build_tools)) for folder in folders]):
             sys.exit(1)
-    elif args.package and args.tag and not args.check:
+    elif args.package and args.tag and not args.check and not args.latest:
         update(args.package, args.tag, build_tools(args.build_tools))
     else:
-        parser.error("give a package and a release tag, or --check")
+        parser.error("give a package with a release tag or --latest, or --check")
 
 
 if __name__ == "__main__":

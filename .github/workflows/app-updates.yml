@@ -1,0 +1,36 @@
+name: App updates
+
+# An app listed here (Fold Live, for example) lives on its maker's own GitHub releases. This looks for a newer release,
+# reads its APK and opens a pull request with the new listing, so the maker only has to publish. Nothing reaches a phone
+# until a maintainer merges it. tools/app-release.py refuses an APK signed by a certificate the listing doesn't name.
+#
+# Opening the pull request needs "Allow GitHub Actions to create and approve pull requests" in this repository's Actions
+# settings. Without it the branch is still pushed, and the run's summary links to the page that opens one.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-updates
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # pushes an app-update/ branch, never main
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Look for newer releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash tools/app-updates.sh
