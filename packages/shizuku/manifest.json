@@ -1,0 +1,37 @@
+{
+  "$schema": "https://folio.mccal.dev/schema/v1/manifest.schema.json",
+  "format": 1,
+  "id": "moe.shizuku.privileged.api",
+  "name": "Shizuku",
+  "version": "13.6.0",
+  "author": {
+    "name": "RikkaApps",
+    "url": "https://github.com/RikkaApps"
+  },
+  "minFolio": "0.7.0",
+  "section": "apps",
+  "kind": [
+    "externalApp"
+  ],
+  "permissions": [],
+  "screens": [
+    "cover",
+    "inner"
+  ],
+  "systemAccess": { "supports": ["root"] },
+  "icon": "assets/icons/shizuku.png",
+  "depiction": "depiction.json",
+  "license": "Apache-2.0",
+  "description": "Lets apps you approve use system features that normally need a computer. Fold Live needs it to animate the fold.",
+  "via": [
+    {
+      "store": "playStore",
+      "id": "moe.shizuku.privileged.api"
+    },
+    {
+      "store": "obtainium",
+      "id": "moe.shizuku.privileged.api",
+      "repoUrl": "https://github.com/RikkaApps/Shizuku"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ capture, a placement, an icon or a color changes:
 Requires Pillow and NumPy. The WEBPs are checked in, so a build never needs it. Nothing here moves: a banner is a still picture.
 """
 import colorsys
+import math
 import pathlib
 
 import numpy
@@ -45,6 +46,8 @@ LOOKS = {
     "standby-2": ("#FF3B30", "#3A0A0A"),
     # An app of its own: its brand's blue and coral, with the violet that joins them in its banner (artwork/fold-live/).
     "fold-live": ("#3469FE", "#F0746C", "#7348F6"),
+    # An app of its own: its icon's own indigo (artwork/shizuku/).
+    "shizuku": ("#3F51B5", "#7986CB"),
 }
 
 # Each banner's scene, so no two look alike: a background style, a color scheme, and what stands on it, back to front.
@@ -55,9 +58,11 @@ LOOKS = {
 # ("glow", capture, box): the colors of that part of a capture, blurred into light behind what follows.
 # Faint shapes behind the phones hint at what the tweak does; they are never drawn over a capture:
 # ("rings", (cx, cy), first radius, step, count, color, alpha), ("arcs", (cx, cy), radii, (from, to), color, alpha),
-# ("grid", (vanishing x, y), color, alpha), ("blobs", [(cx, cy, radius, color)], alpha), ("fold", x, color, alpha).
+# ("hexagons", (cx, cy), first radius, step, count, color, alpha), ("grid", (vanishing x, y), color, alpha),
+# ("blobs", [(cx, cy, radius, color)], alpha), ("fold", x, color, alpha).
 # An app with its own look uses its own: the "brand" background (its three colors, left to right) and ("mark", (cx, cy),
 # height, angle), its mark redrawn as shapes (Fold Live's, from artwork/fold-live/).
+# ("app", (cx, cy), size) is an app's own icon, from artwork/<name>/, as Android shows it.
 # A color is "c1"/"c2" (the package's own), "white", or a name from the scheme (see accents()).
 # A scale is never above 1, so nothing is enlarged; an angle is in degrees, counterclockwise. A capture wider than tall is
 # the phone on its side (StandBy). Things may run off any edge, as in Chariz's and Havoc's featured banners.
@@ -107,6 +112,10 @@ SCENES = {
     "fold-live": ("brand", "split", [
         ("arcs", (930, 640), (300, 380, 460, 540), (205, 335), "white", 120),
         ("mark", (930, 400), 470, 0)]),
+    # Shizuku, an app of its own: one indigo, its icon's, with the icon's hexagon growing out from behind it.
+    "shizuku": ("deep", "mono", [
+        ("hexagons", (915, 350), 235, 85, 5, "white", 85),
+        ("app", (915, 350), 288)]),
     # One red on near black (monochrome), the phone on its side on a glossy nightstand.
     "standby-2": ("dark", "mono", [("phone", "standby-2-2.webp", .42, (809, 318), 0, "reflect")]),
 }
@@ -161,6 +170,8 @@ def background(style, c1, c2, c3=None):
         return gradient(mix(c1, (8, 8, 12), .3), mix(c1, (255, 255, 255), .6), mix(c2, (255, 255, 255), .85), glow=(255, 255, 255))
     if style == "flat":  # one deep color with a soft light behind the right side
         return gradient(mix(c1, (8, 8, 12), .55), mix(c1, (8, 8, 12), .35), glow=mix(c2, (255, 255, 255), .1), strength=70)
+    if style == "deep":  # one color, dark at the title and at full strength behind the right side
+        return gradient(mix(c1, (8, 8, 12), .5), c1, mix(c2, c1, .5))
     if style == "dark":  # near black, lit by the package's color
         return gradient((10, 10, 14), (14, 12, 18), glow=c1, strength=120)
     if style == "split":  # the two colors meeting on a slanted line
@@ -225,6 +236,12 @@ def accent(item, colors):
         for i, r in enumerate(radii):
             r *= k
             d.arc((cx * k - r, cy * k - r, cx * k + r, cy * k + r), start, end, fill=colors[color] + (round(alpha * (1 - i / len(radii))),), width=4 * k)
+    elif kind == "hexagons":  # flat top and bottom, like the one in Shizuku's icon
+        _, (cx, cy), r0, step, n, color, alpha = item
+        for i in range(n):
+            r = (r0 + i * step) * k
+            corners = [(cx * k + r * math.cos(math.radians(a)), cy * k + r * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+            d.line(corners + corners[:2], fill=colors[color] + (round(alpha * (1 - i / n)),), width=3 * k, joint="curve")
     elif kind == "grid":  # one-point perspective: lines run to the vanishing point, uprights close in as they near it
         _, (vx, vy), color, alpha = item
         for y in range(-1400, H + 1500, 150):
@@ -309,6 +326,19 @@ def fold_live_icon(c1, c2, c3, size=192):
     return big.resize((size, size), Image.LANCZOS)
 
 
+def app_icon(slug, size=192):
+    """An app's own icon from its two layers in artwork/<slug>/, put together the way Android does (the middle two thirds
+    of each 432 px layer) in the shape of Folio's tweak icons."""
+    layers = [Image.open(repo / "artwork" / slug / f"icon-{n}.png").convert("RGBA") for n in ("background", "foreground")]
+    icon = layers[0]
+    icon.alpha_composite(layers[1])
+    icon = icon.crop((72, 72, 360, 360))
+    if size != icon.size[0]:
+        icon = icon.resize((size, size), Image.LANCZOS)
+    icon.putalpha(smooth_mask(icon.size, round(size * 44 / 192)))
+    return icon
+
+
 def place(canvas, img, at):
     """Pastes [img] at [at], cutting off what runs past the canvas."""
     x, y = at
@@ -381,7 +411,11 @@ def scene(slug, canvas, colors):
             layer = fold_live_mark(height, colors["c3"])
             shadowed(canvas, layer, (round(cx - layer.size[0] / 2), round(cy - layer.size[1] / 2)), blur=30, offset=(0, 18), strength=90)
             continue
-        if item[0] in ("rings", "arcs", "grid", "blobs", "fold"):
+        if item[0] == "app":
+            _, (cx, cy), size = item
+            shadowed(canvas, app_icon(slug, size), (cx - size // 2, cy - size // 2), blur=30, offset=(0, 18), strength=130)
+            continue
+        if item[0] in ("rings", "arcs", "hexagons", "grid", "blobs", "fold"):
             canvas.alpha_composite(accent(item, colors))
             continue
         if item[0] == "glow":
@@ -448,6 +482,7 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     c1, c2, c3 = (rgb(c) for c in LOOKS["fold-live"])
     fold_live_icon(c1, c2, c3).save(repo / "assets" / "icons" / "fold-live.png")
+    app_icon("shizuku").save(repo / "assets" / "icons" / "shizuku.png")
     for slug, colors in LOOKS.items():
         if slug not in SCENES or not (repo / "packages" / slug).is_dir():
             print(slug, "skipped: no capture yet")

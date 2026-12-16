@@ -1,0 +1,38 @@
+{
+  "$schema": "https://folio.mccal.dev/schema/v1/depiction.schema.json",
+  "format": 1,
+  "tint": "#3F51B5",
+  "blocks": [
+    {
+      "type": "hero",
+      "image": "assets/heroes/shizuku.webp"
+    },
+    {
+      "type": "markdown",
+      "text": "Shizuku lets other apps use system features that Android normally keeps for a computer, without rooting the phone. It is an app of its own, made by RikkaApps. Folio works without it.\n\nGet it if an app you want asks for it. Fold Live does: it uses Shizuku to follow the hinge.\n\n## Before you get it\n\nAn app you allow in Shizuku can do much more than a normal app, such as changing settings or managing other apps. Allow only apps you trust. You can take access back in Shizuku at any time.\n\n## Starting it\n\n1. Turn on Developer options, then Wireless debugging, in Android's settings.\n2. Open Shizuku and choose Pairing, then type the code Android shows into Shizuku's notification.\n3. Choose Start.\n\nShizuku stops when the phone restarts, so start it again after. On Android 13 or later it can start itself on a Wi-Fi network you trust.\n\nGet can install it from its GitHub release: choose Install with Folio. Folio checks that the download is the listed file, signed by its maker, and then Android asks you. Google Play and Obtainium work too."
+    },
+    {
+      "type": "compatibility",
+      "screens": [
+        "cover",
+        "inner"
+      ],
+      "fallback": "Until Shizuku is started, apps that need it can't use it. Folio itself is not affected."
+    },
+    {
+      "type": "link",
+      "title": "Shizuku's guide",
+      "url": "https://shizuku.rikka.app/guide/setup/"
+    },
+    {
+      "type": "link",
+      "title": "Shizuku on GitHub",
+      "url": "https://github.com/RikkaApps/Shizuku"
+    },
+    {
+      "type": "link",
+      "title": "Report a problem with Shizuku",
+      "url": "https://github.com/RikkaApps/Shizuku/issues"
+    }
+  ]
+}
