@@ -22,6 +22,9 @@ glass fold animation that opens to a picture of Folio's Home. Get installs the A
 against the checksum and signer in [`app.json`](packages/fold-live/app.json), or sends you to Obtainium. It needs Folio
 0.7.0 beta 9 or later, the first that shares its Home picture with it.
 
+It also lists **[Shizuku](https://github.com/RikkaApps/Shizuku)** by RikkaApps (Apache 2.0), which Fold Live needs. Its icon is
+used only to show Shizuku itself, as its README asks ([artwork/shizuku](artwork/shizuku/README.md)).
+
 Each one is re-created from scratch for Folio, with no tweak code in it, and a package only switches on something
 Folio can already do. Every tweak is also in Folio's own Settings, so nothing here is locked behind the source. The
 page effect is the exception: Tilt is four numbers (`effect.json`) that Folio's own page engine draws, and installing

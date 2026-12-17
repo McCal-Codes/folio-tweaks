@@ -18,6 +18,8 @@
     "cover",
     "inner"
   ],
+  "devices": ["foldable"],
+  "systemAccess": { "needs": ["shizuku"] },
   "icon": "assets/icons/fold-live.png",
   "depiction": "depiction.json",
   "license": "MIT",
