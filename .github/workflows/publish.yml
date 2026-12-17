@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# Each pull request has a queue of its own, where a new push replaces the check still running. Publishing has another, and
+# a publish that has started always finishes: the next one waits for it.
 concurrency:
-  group: folio-source
-  cancel-in-progress: true
+  group: folio-source-${{ github.event.pull_request.number || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -27,6 +29,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build without signing, and check what it built
         run: python3 tools/build.py --no-sign
+
+      - name: Test the tool that reads a maker's release
+        run: python3 tools/test_app_release.py
 
       # An app's maker opens a pull request for each new release. This downloads the APK the listing names and refuses
       # the pull request when the checksum, signer, version or repository isn't what the APK says.
