@@ -11,13 +11,16 @@ code ([ADR 0004](https://github.com/McCal-Codes/folio/blob/main/docs/adr/0004-de
 | Name, description, page, changelog, icon and pictures | A new tweak or a new capability |
 | `version` and `minFolio` | A new renderer, animation or hinge algorithm |
 | Whether the tweak is turned on, and on which screens | What a tweak does once it is on |
-| Duet's `style`, `direction`, `intensity`, `frost`, `darkening` and `perspective` | A new Duet style, option or value, or options for any other tweak |
+| Duet's `style`, `direction`, `intensity`, `frost`, `darkening` and `perspective` | A new Duet style, option or value |
+| Harborline's, Palette's, Afterglow's and StandBy 2's settings, from Folio 0.7.0 beta 10 ([below](#settings-for-the-other-tweaks)) | A setting the tweak's own page doesn't have |
 | A page effect's numbers and channels (`effect.json`) | A new built-in page effect, or a channel the engine does not draw |
 | | Opening a feature that is closed in the app |
 
 When a version changes or advertises something that only a newer Folio does, set `minFolio` to that Folio. Folio
 compares the version number without its beta suffix, so `0.7.0` admits every 0.7.0 beta: something added in a later
 beta cannot be required that way. A requirement the app can detect (`requires.features`) is better where one exists.
+From beta 9, `"depends": ["com.mccal.folio (>= 0.7.0~beta.10)"]` names an exact beta; `tools/folio-pkg.py` says which
+capability has to go with it.
 
 A companion app, such as a keyboard or another helper with its own APK, is not a tweak. It is listed with kind
 `externalApp`, and Android installs it ([other package managers](external-package-managers.md)).
@@ -36,6 +39,9 @@ A companion app, such as a keyboard or another helper with its own APK, is not a
 | StandBy 2 | `com.mccal.folio.standby-2` | `standby2` | 0.7.0 | on or off, screens | clock look and color, Now Playing, Up Next, timers, notifications, night mode and color, brightness, sunrise, off the charger, ambient lamp, steady clock |
 | Tilt | `com.mccal.folio.effect.tilt` | a page effect | 0.6.8 | `maxRotation`, `pivot`, `shrink`, `cameraWidths` | whether it is the chosen effect |
 
+"A package sets" is what every Folio in the table's "Needs Folio" column takes. From 0.7.0 beta 10 a package
+can also set Harborline's, Palette's, Afterglow's and StandBy 2's own settings ([below](#settings-for-the-other-tweaks)).
+
 Ids are permanent: Afterglow keeps `com.mccal.folio.colored-albums`.
 
 Defaults in the packages themselves: every tweak bundle sets `enabled: true` on both screens, and none sets an option,
@@ -52,6 +58,21 @@ Duet's options and the ranges a package may use:
 | `darkening` (Shade) | 0 to 2 | 1 |
 | `perspective` (Tilt) | 0 to 1.33 | 1 |
 | `intensity` | 0.3 to 1.5 | Folio's own |
+
+### Settings for the other tweaks
+
+From Folio 0.7.0 beta 10, a package can also set what Harborline, Palette, Afterglow and StandBy 2 offer on their own
+pages. The names and values are in
+[Folio's package format v1](https://github.com/McCal-Codes/folio/blob/main/docs/sdk/format-v1.md). A switch is `true`
+or `false`; everything else is text.
+
+```json
+{ "tweaks": [{ "id": "standby2", "enabled": true, "options": { "tentColor": "warm" } }] }
+```
+
+`tools/folio-pkg.py` checks their shape, not their names: a misspelled setting passes here and Folio skips it, so try
+the package on a phone before it is published. A Folio older than beta 10 skips them all and turns the tweak on as it
+comes. If the package is nothing without them, have it depend on beta 10 as above.
 
 Page effect numbers are held to what the engine draws well: `maxRotation` -90 to 90, `shrink` 0 to 0.3, `cameraWidths`
 1.5 to 4. Folio's `channels` curves need `minFolio` 0.7.0 and `tweaks.pageEffects.channels`
