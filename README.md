@@ -23,7 +23,9 @@ against the checksum and signer in [`app.json`](packages/fold-live/app.json), or
 0.7.0 beta 9 or later, the first that shares its Home picture with it.
 
 It also lists **[Shizuku](https://github.com/RikkaApps/Shizuku)** by RikkaApps (Apache 2.0), which Fold Live needs. Its icon is
-used only to show Shizuku itself, as its README asks ([artwork/shizuku](artwork/shizuku/README.md)).
+used only to show Shizuku itself, as its README asks ([artwork/shizuku](artwork/shizuku/README.md)). And
+**[Shizuku+](https://github.com/thejaustin/ShizukuPlus)** by thejaustin (Apache 2.0), a Shizuku of its own that Fold Live also
+works with. Its icon is Shizuku's with a plus badge, used the same way ([artwork/shizuku-plus](artwork/shizuku-plus/README.md)).
 
 Each one is re-created from scratch for Folio, with no tweak code in it, and a package only switches on something
 Folio can already do. Every tweak is also in Folio's own Settings, so nothing here is locked behind the source. The

@@ -1,0 +1,9 @@
+{
+  "url": "https://github.com/thejaustin/ShizukuPlus/releases/download/13.7.0.r3601/Shizuku%2B-13.7.0.r3601.apk",
+  "sha256": "bf7cae58f8dd609302ab4eb87414d4b4c1aba5e82856d992ec0ee937f3a8b9e2",
+  "size": 17383789,
+  "signerSha256": [
+    "317c5ecad91285fc0f3cfd2c91775825d57541a6db253e94b15413264d055b80"
+  ],
+  "versionCode": 3601
+}
