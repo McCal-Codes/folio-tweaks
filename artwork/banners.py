@@ -48,6 +48,8 @@ LOOKS = {
     "fold-live": ("#3469FE", "#F0746C", "#7348F6"),
     # An app of its own: its icon's own indigo (artwork/shizuku/).
     "shizuku": ("#3F51B5", "#7986CB"),
+    # Shizuku+, an app of its own: the same indigo icon, so its banner turns to the violet beside it (artwork/shizuku-plus/).
+    "shizuku-plus": ("#3F51B5", "#7E57C2"),
 }
 
 # Each banner's scene, so no two look alike: a background style, a color scheme, and what stands on it, back to front.
@@ -116,6 +118,10 @@ SCENES = {
     "shizuku": ("deep", "mono", [
         ("hexagons", (915, 350), 235, 85, 5, "white", 85),
         ("app", (915, 350), 288)]),
+    # Shizuku+: indigo into violet on a slant, the hexagons smaller and lower so it can't be taken for Shizuku's.
+    "shizuku-plus": ("split", "analogous", [
+        ("hexagons", (905, 470), 180, 70, 6, "white", 70),
+        ("app", (905, 470), 260)]),
     # One red on near black (monochrome), the phone on its side on a glossy nightstand.
     "standby-2": ("dark", "mono", [("phone", "standby-2-2.webp", .42, (809, 318), 0, "reflect")]),
 }
@@ -483,6 +489,7 @@ if __name__ == "__main__":
     c1, c2, c3 = (rgb(c) for c in LOOKS["fold-live"])
     fold_live_icon(c1, c2, c3).save(repo / "assets" / "icons" / "fold-live.png")
     app_icon("shizuku").save(repo / "assets" / "icons" / "shizuku.png")
+    app_icon("shizuku-plus").save(repo / "assets" / "icons" / "shizuku-plus.png")
     for slug, colors in LOOKS.items():
         if slug not in SCENES or not (repo / "packages" / slug).is_dir():
             print(slug, "skipped: no capture yet")

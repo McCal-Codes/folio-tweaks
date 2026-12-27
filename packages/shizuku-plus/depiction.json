@@ -1,0 +1,38 @@
+{
+  "$schema": "https://folio.mccal.dev/schema/v1/depiction.schema.json",
+  "format": 1,
+  "tint": "#3F51B5",
+  "blocks": [
+    {
+      "type": "hero",
+      "image": "assets/heroes/shizuku-plus.webp"
+    },
+    {
+      "type": "markdown",
+      "text": "Shizuku+ is a Shizuku of its own, made by thejaustin from Shizuku's code. It does what Shizuku does, lets apps you allow use system features without rooting the phone, and adds help for when it won't start, a restart when it stops, and a choice of what each app may do. Folio works without it.\n\nGet it instead of Shizuku, not as well. Apps made for Shizuku, like Fold Live, find it through its small Compat Hub, which can't be installed while Shizuku is.\n\n## Before you get it\n\nAn app you allow in Shizuku+ can do much more than a normal app, such as changing settings or managing other apps. Allow only apps you trust. You can take access back in Shizuku+ at any time.\n\nEvery Shizuku+ build so far is a pre-release, its maker's test build.\n\n## Starting it\n\n1. If Shizuku is installed, uninstall it first.\n2. Turn on Developer options, then Wireless debugging, in Android's settings.\n3. Open Shizuku+, pair it with the code Android shows, and start it.\n4. On its Home, install the Compat Hub, then allow your apps again.\n\nShizuku+ stops when the phone restarts. It can start itself again with Wireless debugging or root.\n\nGet can install it from its GitHub release: choose Install with Folio. Folio checks that the download is the listed file, signed by its maker, and then Android asks you. Obtainium works too."
+    },
+    {
+      "type": "compatibility",
+      "screens": [
+        "cover",
+        "inner"
+      ],
+      "fallback": "Until Shizuku+ is started, apps that need it can't use it. Folio itself is not affected."
+    },
+    {
+      "type": "link",
+      "title": "Starting Shizuku+",
+      "url": "https://github.com/thejaustin/ShizukuPlus/wiki/Service-Connection"
+    },
+    {
+      "type": "link",
+      "title": "Shizuku+ on GitHub",
+      "url": "https://github.com/thejaustin/ShizukuPlus"
+    },
+    {
+      "type": "link",
+      "title": "Report a problem with Shizuku+",
+      "url": "https://github.com/thejaustin/ShizukuPlus/issues"
+    }
+  ]
+}
